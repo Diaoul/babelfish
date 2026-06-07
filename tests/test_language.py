@@ -7,7 +7,14 @@ from babelfish.script import Script
 
 
 def test_languages():
-    assert len(LANGUAGES) == 7874
+    assert len(LANGUAGES) == 7929
+
+
+def test_montenegrin_cnr():
+    # Regression for stale ISO 639-3 data (issue #52): 'cnr' (Montenegrin) was
+    # added to ISO 639-3 in 2017 and must resolve as a valid language.
+    assert 'cnr' in LANGUAGES
+    assert Language('cnr').name == 'Montenegrin'
 
 
 def test_eq():
