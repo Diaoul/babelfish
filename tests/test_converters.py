@@ -46,7 +46,32 @@ def test_converter_name():
     assert Language.fromcode('English', 'name') == Language('eng')
     with pytest.raises(LanguageReverseError):
         Language.fromname('Zzzzzzzzz')
-    assert len(language_converters['name'].codes) == 7874
+
+
+def test_converter_name_alternate_spellings():
+    # Alternate ISO 639-3 spellings resolve through fromname (issues #22, #23, #31).
+    assert Language.fromname('Pashto') == Language('pus')  # issue #22
+    assert Language.fromname('Pushto') == Language('pus')
+    assert Language.fromname('Divehi') == Language('div')  # issue #23
+    assert Language.fromname('Dhivehi') == Language('div')
+    assert Language.fromname('Maldivian') == Language('div')
+    assert Language.fromname('Flemish') == Language('nld')  # issue #31
+    # Lookups stay case-insensitive.
+    assert Language.fromname('pashto') == Language('pus')
+    # The forward (display) name is still the canonical ISO 639-3 reference name.
+    assert Language('pus').name == 'Pushto'
+    assert Language('div').name == 'Dhivehi'
+    assert Language('nld').name == 'Dutch'
+    # Reference names plus the alternate Name Index spellings and common aliases.
+    assert len(language_converters['name'].codes) == 8332
+
+
+def test_converter_name_common_aliases():
+    # Colloquial common names not present in any ISO source still resolve (issue #24).
+    assert Language.fromname('Greek') == Language('ell')
+    assert Language.fromname('greek') == Language('ell')
+    # The forward name keeps the disambiguating ISO 639-3 reference name.
+    assert Language('ell').name == 'Modern Greek (1453-)'
 
 
 def test_converter_scope():
