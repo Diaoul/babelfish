@@ -34,7 +34,10 @@ class CountryConverterManager(ConverterManager[CountryReverseConverter]):
     """:class:`~babelfish.converters.ConverterManager` for country converters."""
 
     entry_point: ClassVar[str] = 'babelfish.country_converters'
-    internal_converters: ClassVar[list[str]] = ['name = babelfish.converters.countryname:CountryNameConverter']
+    internal_converters: ClassVar[list[str]] = [
+        'name = babelfish.converters.countryname:CountryNameConverter',
+        'demonym = babelfish.converters.countrydemonym:CountryDemonymConverter',
+    ]
 
 
 country_converters = CountryConverterManager()
