@@ -119,3 +119,18 @@ def test_fromietf_wrong_country_raises_valueerror():
 def test_fromietf_wrong_script_raises_valueerror():
     with pytest.raises(ValueError):
         Language.fromietf('fra-FR-Wxyz')
+
+
+def test_fromietf_with_region():
+    # IETF region subtags may be UN M.49 numeric codes (issue #43).
+    assert str(Language.fromietf('es-419')) == 'es-419'
+    assert str(Language.fromietf('en-001')) == 'en-001'
+
+
+def test_fromietf_with_region_and_script():
+    assert str(Language.fromietf('es-419-Latn')) == 'es-419-Latn'
+
+
+def test_fromietf_wrong_region_raises_valueerror():
+    with pytest.raises(ValueError):
+        Language.fromietf('es-999')
