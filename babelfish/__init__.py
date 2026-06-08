@@ -12,6 +12,7 @@ from .converters import (
 from .country import COUNTRIES, COUNTRY_MATRIX, Country, country_converters
 from .exceptions import CountryConvertError, CountryReverseError, Error, LanguageConvertError, LanguageReverseError
 from .language import LANGUAGE_MATRIX, LANGUAGES, Language, language_converters
+from .region import REGION_MATRIX, REGIONS, Region
 from .script import SCRIPT_MATRIX, SCRIPTS, Script
 
 __all__ = [
@@ -36,4 +37,7 @@ __all__ = [
     'SCRIPTS',
     'SCRIPT_MATRIX',
     'Script',
+    'REGIONS',
+    'REGION_MATRIX',
+    'Region',
 ]
