@@ -13,6 +13,7 @@ from .compat import resource_stream
 from .converters import ConverterManager, LanguageReverseConverter
 from .country import Country
 from .exceptions import LanguageConvertError
+from .region import Region
 from .script import Script
 
 #: The namedtuple used in the :data:`LANGUAGE_MATRIX`
@@ -69,6 +70,15 @@ def to_script(script: str | Script | None) -> Script | None:
     return Script(script)
 
 
+def to_region(region: str | Region | None) -> Region | None:
+    """Convert to Region or None."""
+    if isinstance(region, Region):
+        return region
+    if region is None:
+        return None
+    return Region(region)
+
+
 class LanguageMeta(type):
     """The :class:`Language` metaclass.
 
@@ -99,13 +109,17 @@ class Language(metaclass=LanguageMeta):
     :type script: string or :class:`~babelfish.script.Script` or None
     :param unknown: the unknown language as a three-letters ISO-639-3 code to use as fallback
     :type unknown: string or None
-    :raise: ValueError if the language could not be recognized and `unknown` is ``None``
+    :param region: the region (if any) as a 3-digit UN M.49 code or :class:`~babelfish.region.Region` instance
+    :type region: string or :class:`~babelfish.region.Region` or None
+    :raise: ValueError if the language could not be recognized and `unknown` is ``None``,
+        or if both `country` and `region` are given
 
     """
 
     language: str
     country: Country | None
     script: Script | None
+    region: Region | None
     unknown: InitVar[str | None] = None
 
     def __init__(
@@ -114,6 +128,7 @@ class Language(metaclass=LanguageMeta):
         country: str | Country | None = None,
         script: str | Script | None = None,
         unknown: str | None = None,
+        region: str | Region | None = None,
     ) -> None:
         if unknown is not None and language not in LANGUAGES:
             language = unknown
@@ -123,10 +138,16 @@ class Language(metaclass=LanguageMeta):
             raise ValueError(msg)
         country = to_country(country)
         script = to_script(script)
+        region = to_region(region)
+        # BCP 47 has a single region subtag, either a country or a UN M.49 code
+        if country is not None and region is not None:
+            msg = f'A language cannot have both a country and a region: {country!r}, {region!r}'
+            raise ValueError(msg)
 
         object.__setattr__(self, 'language', language)
         object.__setattr__(self, 'country', country)
         object.__setattr__(self, 'script', script)
+        object.__setattr__(self, 'region', region)
 
     @classmethod
     def fromcode(cls, code: str, converter: str) -> Language:
@@ -157,9 +178,10 @@ class Language(metaclass=LanguageMeta):
             simple_language = cls.fromalpha2(language_subtag)
             language_subtag = simple_language.alpha3
 
-        # Parse country and script from the rest of subtags
+        # Parse country, region and script from the rest of subtags
         country_subtag: Country | None = None
         script_subtag: Script | None = None
+        region_subtag: Region | None = None
         while subtags:
             subtag = subtags.pop(0)
             # BCP 47 orders subtags language-script-region (zh-Hans-CN),
@@ -167,13 +189,15 @@ class Language(metaclass=LanguageMeta):
             # (fra-FR-Latn) is also accepted for backwards compatibility.
             if len(subtag) == 2 and country_subtag is None:
                 country_subtag = Country(subtag.upper())
-            elif len(subtag) != 2 and script_subtag is None:
+            elif len(subtag) == 3 and subtag.isdigit() and region_subtag is None:
+                region_subtag = Region(subtag)
+            elif len(subtag) == 4 and script_subtag is None:
                 script_subtag = Script(subtag.capitalize())
             else:
                 msg = f'Wrong IETF format. Unmatched subtags: {[subtag, *subtags]!r}'
                 raise ValueError(msg)
 
-        return cls(language_subtag, country_subtag, script_subtag)
+        return cls(language_subtag, country_subtag, script_subtag, region=region_subtag)
 
     @property
     def alpha3(self) -> str:
@@ -204,8 +228,10 @@ class Language(metaclass=LanguageMeta):
             s = self.alpha2
         except LanguageConvertError:
             s = self.alpha3
-        if self.country is not None:
-            s += '-' + str(self.country)
         if self.script is not None:
             s += '-' + str(self.script)
+        if self.country is not None:
+            s += '-' + str(self.country)
+        if self.region is not None:
+            s += '-' + str(self.region)
         return s

@@ -18,8 +18,8 @@ True
 
 ## ✨ Features
 
-- 🗣️ **Languages** - ISO 639-3, with an optional country and script
-- 🌍 **Countries** - ISO 3166-1
+- 🗣️ **Languages** - ISO 639-3, with an optional country or region, and script
+- 🌍 **Countries and regions** - ISO 3166-1, and UN M.49 regions such as Latin America
 - ✍️ **Scripts** - ISO 15924
 - 🔄 **Converters** - Between ISO 639 codes, IETF tags, English names and OpenSubtitles codes
 - 🧩 **Extensible** - Add your own codes with a few lines, or from another package
@@ -38,16 +38,18 @@ pip install babelfish
 
 ### 🗣️ Languages
 
-Create a language from its 3-letter ISO 639-3 code, with a country or a script if it needs one:
+Create a language from its 3-letter ISO 639-3 code, with a country, a region or a script if it needs one:
 
 ```python
->>> from babelfish import Country, Language, Script
+>>> from babelfish import Country, Language, Region, Script
 >>> Language('eng')
 <Language [en]>
 >>> Language('por', 'BR')
 <Language [pt-BR]>
->>> Language('srp', script='Cyrl')
-<Language [sr-Cyrl]>
+>>> Language('zho', 'TW', 'Hant')
+<Language [zh-Hant-TW]>
+>>> Language('spa', region='419')
+<Language [es-419]>
 ```
 
 Or from any other code, with `from` followed by the converter's name:
@@ -75,13 +77,15 @@ Then read it in any form:
 <Country [BR]>
 ```
 
-### 🌍 Countries and scripts
+### 🌍 Countries, regions and scripts
 
 ```python
 >>> Country('GB').name
 'UNITED KINGDOM'
 >>> Country.fromname('United Kingdom')
 <Country [GB]>
+>>> Region('419').name
+'Latin America and the Caribbean'
 >>> Script('Hira').name
 'Hiragana'
 ```
@@ -122,7 +126,8 @@ No such language
 | `scope` | `individual` | ❌ |
 | `type` | `living` | ❌ |
 
-IETF tags are built in rather than a converter: use `Language.fromietf()` to read one and `str()` to write one.
+IETF tags ([BCP 47](https://www.rfc-editor.org/info/bcp47)) are built in rather than a converter: use
+`Language.fromietf()` to read one and `str()` to write one.
 
 ### 🧩 Write your own
 

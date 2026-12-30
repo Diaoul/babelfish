@@ -95,7 +95,7 @@ def test_pickle(language):
 
 
 def test_str_ietf_format():
-    assert str(Language('eng', 'US', 'Latn')) == 'en-US-Latn'
+    assert str(Language('eng', 'US', 'Latn')) == 'en-Latn-US'
     assert str(Language('fra', 'FR')) == 'fr-FR'
     assert str(Language('srp', script='Cyrl')) == 'sr-Cyrl'
     assert str(Language('bel')) == 'be'
@@ -133,3 +133,31 @@ def test_fromietf_wrong_country_raises_valueerror():
 def test_fromietf_wrong_script_raises_valueerror():
     with pytest.raises(ValueError):
         Language.fromietf('fra-FR-Wxyz')
+
+
+def test_fromietf_with_region():
+    # IETF region subtags may be UN M.49 numeric codes (issue #43).
+    assert str(Language.fromietf('es-419')) == 'es-419'
+    assert str(Language.fromietf('en-001')) == 'en-001'
+
+
+def test_fromietf_with_region_and_script():
+    assert str(Language.fromietf('es-Latn-419')) == 'es-Latn-419'
+    assert Language.fromietf('es-419-Latn') == Language.fromietf('es-Latn-419')
+
+
+def test_country_and_region_raises_valueerror():
+    with pytest.raises(ValueError, match='both a country and a region'):
+        Language('spa', 'MX', region='419')
+    with pytest.raises(ValueError, match='both a country and a region'):
+        Language.fromietf('es-MX-419')
+
+
+@pytest.mark.parametrize('tag', ['zh-Hans-CN', 'sr-Cyrl-RS', 'es-419', 'es-Latn-419', 'pt-BR', 'sr-Latn', 'yue-HK'])
+def test_ietf_round_trip(tag):
+    assert str(Language.fromietf(tag)) == tag
+
+
+def test_fromietf_wrong_region_raises_valueerror():
+    with pytest.raises(ValueError):
+        Language.fromietf('es-999')
