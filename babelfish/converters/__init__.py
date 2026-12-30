@@ -84,6 +84,10 @@ class CaseInsensitiveDict(Generic[V], MutableMapping[str, V]):
         return f'{self.__class__.__name__}({dict(self.items())!r})'
 
 
+#: The alpha3, country and script codes, optionally followed by the region code
+LanguageCodes = tuple[str, str | None, str | None] | tuple[str, str | None, str | None, str | None]
+
+
 class LanguageConverter:
     """A :class:`LanguageConverter` supports converting an alpha3 language code with an
     alpha2 country code and a script code into a custom code.
@@ -107,6 +111,8 @@ class LanguageConverter:
         :rtype: string
         :raise: :class:`~babelfish.exceptions.LanguageConvertError`
 
+        A converter that also has a ``region`` parameter receives the UN M.49 region code, if any.
+
         """
         raise NotImplementedError
 
@@ -119,12 +125,13 @@ class LanguageReverseConverter(LanguageConverter):
 
     codes: set[str]
 
-    def reverse(self, code: str) -> tuple[str, str | None, str | None]:
-        """Reverse a custom code into alpha3, country and script code.
+    def reverse(self, code: str) -> LanguageCodes:
+        """Reverse a custom code into alpha3, country and script code, and optionally region code.
 
         :param string code: custom code to reverse
         :return: the corresponding alpha3 ISO-639-3 language code,
-            alpha2 ISO-3166-1 country code and ISO-15924 script code
+            alpha2 ISO-3166-1 country code and ISO-15924 script code,
+            optionally followed by the UN M.49 region code
         :rtype: tuple
         :raise: :class:`~babelfish.exceptions.LanguageReverseError`
 

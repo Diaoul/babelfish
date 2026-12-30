@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections import namedtuple
 from dataclasses import InitVar, dataclass
 from functools import partial
+from inspect import signature
 from typing import Any, ClassVar
 
 from .compat import resource_stream
@@ -160,7 +161,8 @@ class Language(metaclass=LanguageMeta):
         :rtype: :class:`Language`
 
         """
-        return cls(*language_converters[converter].reverse(code))
+        codes = language_converters[converter].reverse(code)
+        return cls(*codes[:3], region=codes[3] if len(codes) > 3 else None)
 
     @classmethod
     def fromietf(cls, ietf: str) -> Language:
@@ -213,7 +215,11 @@ class Language(metaclass=LanguageMeta):
             alpha3 = self.alpha3
             country = self.country.alpha2 if self.country is not None else None
             script = self.script.code if self.script is not None else None
-            return language_converters[name].convert(alpha3, country, script)
+            convert = language_converters[name].convert
+            # Converters written before regions existed do not have the parameter
+            has_region = self.region is not None and 'region' in signature(convert).parameters
+            region = {'region': self.region.code} if has_region else {}
+            return convert(alpha3, country, script, **region)
         except KeyError as err:
             raise AttributeError(name) from err
 

@@ -7,13 +7,13 @@ from __future__ import annotations
 from babelfish.exceptions import LanguageReverseError
 from babelfish.language import language_converters
 
-from . import CaseInsensitiveDict, LanguageReverseConverter
+from . import CaseInsensitiveDict, LanguageCodes, LanguageReverseConverter
 
 
 class OpenSubtitlesConverter(LanguageReverseConverter):
     codes: set[str]
     to_opensubtitles: dict[tuple[str, str | None], str]
-    from_opensubtitles: CaseInsensitiveDict[tuple[str, str | None]]
+    from_opensubtitles: CaseInsensitiveDict[LanguageCodes]
 
     def __init__(self) -> None:
         self.alpha3b_converter = language_converters['alpha3b']
@@ -24,28 +24,35 @@ class OpenSubtitlesConverter(LanguageReverseConverter):
             ('srp', None): 'scc',
             ('srp', 'ME'): 'mne',
             ('chi', 'TW'): 'zht',
+            ('spa', '419'): 'spl',
         }
         self.from_opensubtitles = CaseInsensitiveDict(
             {
-                'pob': ('por', 'BR'),
-                'pb': ('por', 'BR'),
-                'ell': ('ell', None),
-                'scc': ('srp', None),
-                'mne': ('srp', 'ME'),
-                'zht': ('zho', 'TW'),
+                'pob': ('por', 'BR', None),
+                'pb': ('por', 'BR', None),
+                'ell': ('ell', None, None),
+                'scc': ('srp', None, None),
+                'mne': ('srp', 'ME', None),
+                'zht': ('zho', 'TW', None),
+                'spl': ('spa', None, None, '419'),
+                'ea': ('spa', None, None, '419'),
             },
         )
         self.codes = self.alpha2_converter.codes | self.alpha3b_converter.codes | set(self.from_opensubtitles.keys())
 
-    def convert(self, alpha3: str, country: str | None = None, script: str | None = None) -> str:
+    def convert(
+        self,
+        alpha3: str,
+        country: str | None = None,
+        script: str | None = None,
+        region: str | None = None,
+    ) -> str:
         alpha3b = self.alpha3b_converter.convert(alpha3, country, script)
-        if (alpha3b, country) in self.to_opensubtitles:
-            return self.to_opensubtitles[(alpha3b, country)]
-        return alpha3b
+        return self.to_opensubtitles.get((alpha3b, country or region), alpha3b)
 
-    def reverse(self, code: str) -> tuple[str, str | None, str | None]:
+    def reverse(self, code: str) -> LanguageCodes:
         if code in self.from_opensubtitles:
-            return (*self.from_opensubtitles[code], None)
+            return self.from_opensubtitles[code]
         for conv in [self.alpha3b_converter, self.alpha2_converter]:
             try:
                 return conv.reverse(code)

@@ -143,7 +143,7 @@ Map ISO 639-3 codes to yours, and register the converter under the name you want
 <Language [it]>
 ```
 
-For more control, such as using the country, subclass `LanguageReverseConverter` instead.
+For more control, such as using the country or the region, subclass `LanguageReverseConverter` instead.
 
 To provide a converter from your own package, declare an entry point and BabelFish finds it by itself:
 

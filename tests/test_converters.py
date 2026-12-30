@@ -106,6 +106,9 @@ def test_converter_opensubtitles():
     # but the OpenSubtitles 'mne' code is still mapped to Serbian from
     # Montenegro for backward compatibility.
     assert Language.fromopensubtitles('mne') == Language('srp', 'ME')
+    assert Language('spa', region='419').opensubtitles == 'spl'
+    assert Language('fra', region='419').opensubtitles == 'fre'
+    assert Language.fromopensubtitles('spl') == Language.fromopensubtitles('ea') == Language('spa', region='419')
     assert Language.fromcode('pob', 'opensubtitles') == Language('por', 'BR')
     with pytest.raises(LanguageReverseError):
         Language.fromopensubtitles('zzz')
@@ -160,3 +163,19 @@ def test_register_converter():
         Language.fromtest('test1')
     with pytest.raises(AttributeError):
         Language('fra').test
+
+
+def test_converter_without_region():
+    class OldConverter(LanguageReverseConverter):
+        def convert(self, alpha3, country=None, script=None):
+            return alpha3
+
+        def reverse(self, code):
+            return code, None, None
+
+    language_converters['old'] = OldConverter()
+    try:
+        assert Language('spa', region='419').old == 'spa'
+        assert Language.fromold('spa') == Language('spa')
+    finally:
+        del language_converters['old']
