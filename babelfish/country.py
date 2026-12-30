@@ -1,15 +1,11 @@
-# Copyright (c) 2013 the BabelFish authors. All rights reserved.
-# Use of this source code is governed by the 3-clause BSD license
-# that can be found in the LICENSE file.
-#
 from __future__ import annotations
 
 from collections import namedtuple
 from dataclasses import dataclass
 from functools import partial
+from importlib.resources import files
 from typing import Any, ClassVar
 
-from .compat import resource_stream
 from .converters import ConverterManager, CountryReverseConverter
 
 IsoCountry = namedtuple('IsoCountry', ['name', 'alpha2', 'other_names'])
@@ -18,7 +14,7 @@ COUNTRIES: dict[str, str] = {}
 COUNTRY_MATRIX: list[IsoCountry] = []
 
 
-with resource_stream('babelfish', 'data/iso-3166-1.txt') as f:
+with files('babelfish').joinpath('data/iso-3166-1.txt').open('rb') as f:
     f.readline()
     for raw_line in f:
         alpha2, name, other_names = raw_line.decode('utf-8').rstrip('\n').split(';')

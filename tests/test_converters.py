@@ -1,7 +1,8 @@
 # ruff: noqa: B018
+from importlib.resources import files
+
 import pytest
 from babelfish import language_converters
-from babelfish.compat import resource_stream
 from babelfish.converters import LanguageReverseConverter
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
 from babelfish.language import LANGUAGE_MATRIX, Language
@@ -87,8 +88,6 @@ def test_converter_scope():
 
 
 def test_converter_type():
-    # ISO 639-3 reclassified all 'A' (ancient) languages as 'H' (historical),
-    # so no language currently carries the 'A' type.
     assert language_converters['type'].codes == {'C', 'E', 'H', 'L', 'S'}
     assert Language('eng').type == 'living'
     assert Language('und').type == 'special'
@@ -124,7 +123,7 @@ def test_converter_opensubtitles():
 
     # test with all the LANGUAGES from the opensubtitles api
     # downloaded from: https://www.opensubtitles.org/addons/export_languages.php
-    with resource_stream('babelfish', 'data/opensubtitles_languages.txt') as f:
+    with files('babelfish').joinpath('data/opensubtitles_languages.txt').open('rb') as f:
         f.readline()
         for raw_line in f:
             idlang, alpha2, _, upload_enabled, web_enabled = raw_line.decode('utf-8').strip().split('\t')

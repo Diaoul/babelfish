@@ -1,16 +1,12 @@
-# Copyright (c) 2013 the BabelFish authors. All rights reserved.
-# Use of this source code is governed by the 3-clause BSD license
-# that can be found in the LICENSE file.
-#
 from __future__ import annotations
 
 from collections import namedtuple
 from dataclasses import InitVar, dataclass
 from functools import partial
+from importlib.resources import files
 from inspect import signature
 from typing import Any, ClassVar
 
-from .compat import resource_stream
 from .converters import ConverterManager, LanguageReverseConverter
 from .country import Country
 from .exceptions import LanguageConvertError
@@ -23,7 +19,7 @@ LANGUAGES = set()
 LANGUAGE_MATRIX = []
 
 
-with resource_stream('babelfish', 'data/iso-639-3.tab') as f:
+with files('babelfish').joinpath('data/iso-639-3.tab').open('rb') as f:
     f.readline()
     for line in f:
         iso_language = IsoLanguage(*line.decode('utf-8').split('\t'))

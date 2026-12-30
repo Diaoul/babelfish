@@ -1,12 +1,8 @@
-# Copyright (c) 2013 the BabelFish authors. All rights reserved.
-# Use of this source code is governed by the 3-clause BSD license
-# that can be found in the LICENSE file.
-#
 from __future__ import annotations
 
+from importlib.resources import files
 from typing import ClassVar
 
-from babelfish.compat import resource_stream
 from babelfish.language import LANGUAGE_MATRIX
 
 from . import LanguageEquivalenceConverter
@@ -29,7 +25,7 @@ class NameConverter(LanguageEquivalenceConverter):
         super().__init__()
 
         # Print names only work in reverse: 'Pashto' resolves to 'pus', whose name stays 'Pushto'
-        with resource_stream('babelfish', 'data/iso-639-3_Name_Index.tab') as f:
+        with files('babelfish').joinpath('data/iso-639-3_Name_Index.tab').open('rb') as f:
             f.readline()
             for line in f:
                 alpha3, print_name, _inverted_name = line.decode('utf-8').rstrip('\r\n').split('\t')
@@ -40,6 +36,6 @@ class NameConverter(LanguageEquivalenceConverter):
                 self._add_name(alpha3, name)
 
     def _add_name(self, alpha3: str, name: str) -> None:
-        if name and alpha3 in self.to_symbol and name not in self.from_symbol:
+        if name and name not in self.from_symbol:
             self.from_symbol[name] = (alpha3, None, None)
             self.codes.add(name)

@@ -1,13 +1,8 @@
-# Copyright (c) 2013 the BabelFish authors. All rights reserved.
-# Use of this source code is governed by the 3-clause BSD license
-# that can be found in the LICENSE file.
-#
 from __future__ import annotations
 
 from collections import namedtuple
 from dataclasses import dataclass
-
-from .compat import resource_stream
+from importlib.resources import files
 
 IsoScript = namedtuple('IsoScript', ['code', 'number', 'name', 'french_name', 'pva', 'unicode_version', 'date'])
 
@@ -15,7 +10,7 @@ SCRIPTS: dict[str, str] = {}
 SCRIPT_MATRIX: list[IsoScript] = []
 
 
-with resource_stream('babelfish', 'data/iso15924.txt') as f:
+with files('babelfish').joinpath('data/iso15924.txt').open('rb') as f:
     f.readline()
     for raw_line in f:
         line = raw_line.decode('utf-8').strip()

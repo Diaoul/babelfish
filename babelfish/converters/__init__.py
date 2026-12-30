@@ -1,13 +1,9 @@
-# Copyright (c) 2013 the BabelFish authors. All rights reserved.
-# Use of this source code is governed by the 3-clause BSD license
-# that can be found in the LICENSE file.
-#
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, MutableMapping
+from importlib.metadata import EntryPoint, entry_points
 from typing import Any, ClassVar, Generic, TypeVar
 
-from babelfish.compat import EntryPoint, iter_entry_points
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
 
 V = TypeVar('V')
@@ -129,6 +125,11 @@ class CountryReverseConverter(CountryConverter):
 C = TypeVar('C', bound=CountryReverseConverter | LanguageReverseConverter)
 
 
+def parse_entry_point(entry_point: str) -> EntryPoint:
+    name, value = entry_point.split('=')
+    return EntryPoint(name.strip(), value.strip(), '')
+
+
 class ConverterManager(Generic[C]):
     """Converters by name, loaded on first access: `in` and iteration only see the loaded ones."""
 
@@ -145,11 +146,11 @@ class ConverterManager(Generic[C]):
     def __getitem__(self, name: str) -> C:
         if name in self.converters:
             return self.converters[name]
-        for ep in iter_entry_points(self.entry_point):
+        for ep in entry_points(group=self.entry_point):
             if ep.name == name:
                 self.converters[ep.name] = ep.load()()
                 return self.converters[ep.name]
-        for ep in (EntryPoint.parse(c) for c in self.registered_converters + self.internal_converters):
+        for ep in (parse_entry_point(c) for c in self.registered_converters + self.internal_converters):
             if ep.name == name:
                 self.converters[ep.name] = ep.load()()
                 return self.converters[ep.name]
