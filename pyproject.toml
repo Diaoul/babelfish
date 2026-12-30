@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "babelfish"
 version = "0.6.1"
-description = "A module to work with countries and languages"
+description = "Languages, countries and scripts in Python: convert between ISO 639 codes, IETF tags and names"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
