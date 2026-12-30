@@ -40,7 +40,3 @@ coverage.xml
 
 # PyCharm
 .idea
-
-# Sphinx
-docs/_build
-

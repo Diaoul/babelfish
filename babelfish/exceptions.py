@@ -6,28 +6,14 @@ from __future__ import annotations
 
 
 class Error(Exception):
-    """Base class for all exceptions in babelfish."""
-
     pass
 
 
 class LanguageError(Error, AttributeError):
-    """Base class for all language exceptions in babelfish."""
-
-    pass
+    """An `AttributeError`, so that `hasattr` is `False` when a converter has no match."""
 
 
 class LanguageConvertError(LanguageError):
-    """Exception raised by converters when :meth:`~babelfish.converters.LanguageConverter.convert` fails.
-
-    :param string alpha3: alpha3 code that failed conversion
-    :param country: country code that failed conversion, if any
-    :type country: string or None
-    :param script: script code that failed conversion, if any
-    :type script: string or None
-
-    """
-
     def __init__(self, alpha3: str, country: str | None = None, script: str | None = None) -> None:
         self.alpha3 = alpha3
         self.country = country
@@ -43,12 +29,6 @@ class LanguageConvertError(LanguageError):
 
 
 class LanguageReverseError(LanguageError):
-    """Exception raised by converters when :meth:`~babelfish.converters.LanguageReverseConverter.reverse` fails.
-
-    :param string code: code that failed reverse conversion
-
-    """
-
     def __init__(self, code: str) -> None:
         self.code = code
 
@@ -57,18 +37,10 @@ class LanguageReverseError(LanguageError):
 
 
 class CountryError(Error, AttributeError):
-    """Base class for all country exceptions in babelfish."""
-
-    pass
+    """An `AttributeError`, so that `hasattr` is `False` when a converter has no match."""
 
 
 class CountryConvertError(CountryError):
-    """Exception raised by converters when :meth:`~babelfish.converters.CountryConverter.convert` fails.
-
-    :param string alpha2: alpha2 code that failed conversion
-
-    """
-
     def __init__(self, alpha2: str) -> None:
         self.alpha2 = alpha2
 
@@ -77,12 +49,6 @@ class CountryConvertError(CountryError):
 
 
 class CountryReverseError(CountryError):
-    """Exception raised by converters when :meth:`~babelfish.converters.CountryReverseConverter.reverse` fails.
-
-    :param string code: code that failed reverse conversion
-
-    """
-
     def __init__(self, code: str) -> None:
         self.code = code
 

@@ -79,7 +79,6 @@ def test_ne_with_script_and_none():
 
 
 def test_hash_incorrect():
-    # Not true anymore
     assert hash(Language('fra')) != hash('fr')
     assert hash(Language('ace')) != hash('ace')
     assert hash(Language('por', 'BR')) != hash('pt-BR')
