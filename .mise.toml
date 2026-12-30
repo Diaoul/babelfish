@@ -2,7 +2,7 @@
 _.python.venv = { path = "{{config_root}}/.venv", create = true }
 
 [tools]
-python = "3.14.11"
+python = "3.15.3"
 uv = "0.14.0"
 
 [tasks.setup]
