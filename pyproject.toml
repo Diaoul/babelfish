@@ -33,10 +33,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Diaoul/babelfish"
-Source = "https://github.com/Diaoul/babelfish"
-Issues = "https://github.com/Diaoul/babelfish/issues"
-Changelog = "https://github.com/Diaoul/babelfish/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/subliminal-org/babelfish"
+Source = "https://github.com/subliminal-org/babelfish"
+Issues = "https://github.com/subliminal-org/babelfish/issues"
+Changelog = "https://github.com/subliminal-org/babelfish/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.8", "ty==1.5.0"]
