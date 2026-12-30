@@ -11,6 +11,8 @@
   lockFileMaintenance: {
     enabled: true,
     automerge: true,
+    // It has no release date to wait for: exclude-newer in pyproject.toml applies the 3 days.
+    minimumReleaseAge: null,
   },
   packageRules: [
     {
@@ -19,8 +21,8 @@
       automerge: true,
     },
     {
-      description: "These can write to the repository or publish, and CI doesn't run them on a branch",
-      matchPackageNames: ["googleapis/release-please-action", "peter-evans/create-pull-request", "pypa/gh-action-pypi-publish"],
+      description: "These run in jobs that can write to the repository or publish, which CI skips on a branch",
+      matchPackageNames: ["actions/download-artifact", "googleapis/release-please-action", "peter-evans/create-pull-request", "pypa/gh-action-pypi-publish"],
       automerge: false,
     },
   ],
