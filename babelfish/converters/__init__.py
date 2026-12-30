@@ -4,8 +4,8 @@
 #
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping
-from typing import Any, ClassVar, Generic, MutableMapping, TypeVar, Union
+from collections.abc import Iterable, Iterator, Mapping, MutableMapping
+from typing import Any, ClassVar, Generic, TypeVar
 
 from babelfish.compat import EntryPoint, iter_entry_points
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
@@ -223,7 +223,7 @@ class CountryReverseConverter(CountryConverter):
         raise NotImplementedError
 
 
-C = TypeVar('C', bound=Union[CountryReverseConverter, LanguageReverseConverter])
+C = TypeVar('C', bound=CountryReverseConverter | LanguageReverseConverter)
 
 
 class ConverterManager(Generic[C]):
@@ -268,14 +268,7 @@ class ConverterManager(Generic[C]):
                 return self.converters[ep.name]
         for ep in (EntryPoint.parse(c) for c in self.registered_converters + self.internal_converters):
             if ep.name == name:
-                # `require` argument of ep.load() is deprecated in newer versions of setuptools
-                if hasattr(ep, 'resolve'):
-                    plugin = ep.resolve()
-                elif hasattr(ep, '_load'):
-                    plugin = ep._load()
-                else:
-                    plugin = ep.load(require=False)  # type: ignore[call-arg]
-                self.converters[ep.name] = plugin()
+                self.converters[ep.name] = ep.load()()
                 return self.converters[ep.name]
         raise KeyError(name)
 

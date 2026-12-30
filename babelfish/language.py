@@ -162,15 +162,16 @@ class Language(metaclass=LanguageMeta):
         script_subtag: Script | None = None
         while subtags:
             subtag = subtags.pop(0)
-            if len(subtag) == 2:
+            # BCP 47 orders subtags language-script-region (zh-Hans-CN),
+            # but the historical language-region-script order
+            # (fra-FR-Latn) is also accepted for backwards compatibility.
+            if len(subtag) == 2 and country_subtag is None:
                 country_subtag = Country(subtag.upper())
-            else:
+            elif len(subtag) != 2 and script_subtag is None:
                 script_subtag = Script(subtag.capitalize())
-            if script_subtag is not None:
-                if subtags:
-                    msg = f'Wrong IETF format. Unmatched subtags: {subtags!r}'
-                    raise ValueError(msg)
-                break
+            else:
+                msg = f'Wrong IETF format. Unmatched subtags: {[subtag, *subtags]!r}'
+                raise ValueError(msg)
 
         return cls(language_subtag, country_subtag, script_subtag)
 
@@ -194,8 +195,6 @@ class Language(metaclass=LanguageMeta):
 
     def __bool__(self) -> bool:
         return self.language != 'und'
-
-    __nonzero__ = __bool__
 
     def __repr__(self) -> str:
         return f'<Language [{self}]>'

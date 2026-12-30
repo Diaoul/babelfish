@@ -4,7 +4,7 @@ from babelfish import language_converters
 from babelfish.compat import resource_stream
 from babelfish.converters import LanguageReverseConverter
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
-from babelfish.language import Language
+from babelfish.language import LANGUAGE_MATRIX, Language
 
 
 def test_converter_alpha2():
@@ -15,7 +15,9 @@ def test_converter_alpha2():
         Language.fromalpha2('zz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha2
-    assert len(language_converters['alpha2'].codes) == 184
+    for row in LANGUAGE_MATRIX:
+        if row.alpha2:
+            assert Language.fromalpha2(row.alpha2).alpha3 == row.alpha3
 
 
 def test_converter_alpha3b():
@@ -26,7 +28,9 @@ def test_converter_alpha3b():
         Language.fromalpha3b('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha3b
-    assert len(language_converters['alpha3b'].codes) == 418
+    for row in LANGUAGE_MATRIX:
+        if row.alpha3b:
+            assert Language.fromalpha3b(row.alpha3b).alpha3 == row.alpha3
 
 
 def test_converter_alpha3t():
@@ -37,7 +41,9 @@ def test_converter_alpha3t():
         Language.fromalpha3t('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha3t
-    assert len(language_converters['alpha3t'].codes) == 418
+    for row in LANGUAGE_MATRIX:
+        if row.alpha3t:
+            assert Language.fromalpha3t(row.alpha3t).alpha3 == row.alpha3
 
 
 def test_converter_name():
@@ -46,7 +52,32 @@ def test_converter_name():
     assert Language.fromcode('English', 'name') == Language('eng')
     with pytest.raises(LanguageReverseError):
         Language.fromname('Zzzzzzzzz')
-    assert len(language_converters['name'].codes) == 7874
+
+
+def test_converter_name_alternate_spellings():
+    # Alternate ISO 639-3 spellings resolve through fromname (issues #22, #23, #31).
+    assert Language.fromname('Pashto') == Language('pus')  # issue #22
+    assert Language.fromname('Pushto') == Language('pus')
+    assert Language.fromname('Divehi') == Language('div')  # issue #23
+    assert Language.fromname('Dhivehi') == Language('div')
+    assert Language.fromname('Maldivian') == Language('div')
+    assert Language.fromname('Flemish') == Language('nld')  # issue #31
+    # Lookups stay case-insensitive.
+    assert Language.fromname('pashto') == Language('pus')
+    # The forward (display) name is still the canonical ISO 639-3 reference name.
+    assert Language('pus').name == 'Pushto'
+    assert Language('div').name == 'Dhivehi'
+    assert Language('nld').name == 'Dutch'
+    for row in LANGUAGE_MATRIX:
+        assert Language.fromname(row.name).alpha3 == row.alpha3
+
+
+def test_converter_name_common_aliases():
+    # Colloquial common names not present in any ISO source still resolve (issue #24).
+    assert Language.fromname('Greek') == Language('ell')
+    assert Language.fromname('greek') == Language('ell')
+    # The forward name keeps the disambiguating ISO 639-3 reference name.
+    assert Language('ell').name == 'Modern Greek (1453-)'
 
 
 def test_converter_scope():
@@ -56,7 +87,9 @@ def test_converter_scope():
 
 
 def test_converter_type():
-    assert language_converters['type'].codes == {'A', 'C', 'E', 'H', 'L', 'S'}
+    # ISO 639-3 reclassified all 'A' (ancient) languages as 'H' (historical),
+    # so no language currently carries the 'A' type.
+    assert language_converters['type'].codes == {'C', 'E', 'H', 'L', 'S'}
     assert Language('eng').type == 'living'
     assert Language('und').type == 'special'
 
@@ -69,15 +102,15 @@ def test_converter_opensubtitles():
     assert Language.fromopensubtitles('pob') == Language('por', 'BR')
     assert Language.fromopensubtitles('zht') == Language('zho', 'TW')
     assert Language.fromopensubtitles('pb') == Language('por', 'BR')
-    # Montenegrin is not recognized as an ISO language (yet?) but for now it is
-    # unofficially accepted as Serbian from Montenegro
+    # ISO 639-3 now has a dedicated code for Montenegrin ('cnr', added 2017),
+    # but the OpenSubtitles 'mne' code is still mapped to Serbian from
+    # Montenegro for backward compatibility.
     assert Language.fromopensubtitles('mne') == Language('srp', 'ME')
     assert Language.fromcode('pob', 'opensubtitles') == Language('por', 'BR')
     with pytest.raises(LanguageReverseError):
         Language.fromopensubtitles('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').opensubtitles
-    assert len(language_converters['opensubtitles'].codes) == 608
 
     # test with all the LANGUAGES from the opensubtitles api
     # downloaded from: http://www.opensubtitles.org/addons/export_languages.php

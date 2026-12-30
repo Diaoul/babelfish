@@ -1,0 +1,43 @@
+name: Update ISO 639-3
+
+on:
+  schedule:
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the branch
+      pull-requests: write # open and update the pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - run: mise run setup
+      - id: update
+        run: |
+          python scripts/update_iso_639_3.py > "$RUNNER_TEMP/update.md"
+          echo "title=$(head -n 1 "$RUNNER_TEMP/update.md")" >> "$GITHUB_OUTPUT"
+          tail -n +2 "$RUNNER_TEMP/update.md" > "$RUNNER_TEMP/body.md"
+      # A pull request opened with GITHUB_TOKEN does not start CI by itself.
+      - if: steps.update.outputs.title != ''
+        run: mise run test
+      - if: steps.update.outputs.title != ''
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          branch: update-iso-639-3
+          delete-branch: true
+          sign-commits: true
+          title: ${{ steps.update.outputs.title }}
+          commit-message: ${{ steps.update.outputs.title }}
+          body-path: ${{ runner.temp }}/body.md

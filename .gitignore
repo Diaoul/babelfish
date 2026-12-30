@@ -44,7 +44,3 @@ coverage.xml
 # Sphinx
 docs/_build
 
-# direnv
-.direnv/
-.envrc
-

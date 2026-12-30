@@ -1,0 +1,26 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":disableRateLimiting",
+    ":automergeBranch",
+    "helpers:pinGitHubActionDigestsToSemver",
+    ":semanticCommits",
+  ],
+  lockFileMaintenance: {
+    enabled: true,
+    automerge: true,
+  },
+  packageRules: [
+    {
+      description: "The package has no runtime dependency: these only reach development and CI",
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      automerge: true,
+    },
+    {
+      description: "These run with CI and laptop credentials",
+      matchManagers: ["github-actions", "mise"],
+      minimumReleaseAge: "3 days",
+    },
+  ],
+}
