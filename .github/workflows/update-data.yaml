@@ -1,4 +1,4 @@
-name: Update ISO 639-3
+name: Update data
 
 on:
   schedule:
@@ -26,7 +26,7 @@ jobs:
       - run: mise run setup
       - id: update
         run: |
-          python scripts/update_iso_639_3.py > "$RUNNER_TEMP/update.md"
+          python scripts/update_data.py > "$RUNNER_TEMP/update.md"
           echo "title=$(head -n 1 "$RUNNER_TEMP/update.md")" >> "$GITHUB_OUTPUT"
           tail -n +2 "$RUNNER_TEMP/update.md" > "$RUNNER_TEMP/body.md"
       # A pull request opened with GITHUB_TOKEN does not start CI by itself.
@@ -35,7 +35,7 @@ jobs:
       - if: steps.update.outputs.title != ''
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
-          branch: update-iso-639-3
+          branch: update-data
           delete-branch: true
           sign-commits: true
           title: ${{ steps.update.outputs.title }}
