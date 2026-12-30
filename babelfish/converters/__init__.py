@@ -4,8 +4,8 @@
 #
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping
-from typing import Any, ClassVar, Generic, MutableMapping, TypeVar, Union
+from collections.abc import Iterable, Iterator, Mapping, MutableMapping
+from typing import Any, ClassVar, Generic, TypeVar
 
 from babelfish.compat import EntryPoint, iter_entry_points
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
@@ -223,7 +223,7 @@ class CountryReverseConverter(CountryConverter):
         raise NotImplementedError
 
 
-C = TypeVar('C', bound=Union[CountryReverseConverter, LanguageReverseConverter])
+C = TypeVar('C', bound=CountryReverseConverter | LanguageReverseConverter)
 
 
 class ConverterManager(Generic[C]):

@@ -1,7 +1,7 @@
 # BabelFish
 BabelFish is a Python library to work with countries and languages.
 
-[![tests](https://github.com/Diaoul/babelfish/actions/workflows/test.yml/badge.svg)](https://github.com/Diaoul/babelfish/actions/workflows/test.yml)
+[![CI](https://github.com/Diaoul/babelfish/actions/workflows/ci.yaml/badge.svg)](https://github.com/Diaoul/babelfish/actions/workflows/ci.yaml)
 
 ## Usage
 BabelFish provides scripts, countries and languages from their respective ISO

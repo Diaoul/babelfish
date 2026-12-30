@@ -1,0 +1,22 @@
+[env]
+_.python.venv = { path = "{{config_root}}/.venv", create = true }
+
+[tools]
+python = "3.14.11"
+uv = "0.14.0"
+
+[tasks.setup]
+description = "Install the package and its development dependencies"
+run = "uv sync --locked"
+
+[tasks.test]
+description = "Run the tests and check coverage"
+run = "pytest --cov --cov-report=term-missing"
+
+[tasks.lint]
+description = "Check formatting, lint and types"
+run = ["ruff format --check", "ruff check", "mypy"]
+
+[tasks.format]
+description = "Format and fix what ruff can"
+run = ["ruff format", "ruff check --fix"]
