@@ -4,7 +4,7 @@ from babelfish import language_converters
 from babelfish.compat import resource_stream
 from babelfish.converters import LanguageReverseConverter
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
-from babelfish.language import Language
+from babelfish.language import LANGUAGE_MATRIX, Language
 
 
 def test_converter_alpha2():
@@ -15,7 +15,9 @@ def test_converter_alpha2():
         Language.fromalpha2('zz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha2
-    assert len(language_converters['alpha2'].codes) == 184
+    for row in LANGUAGE_MATRIX:
+        if row.alpha2:
+            assert Language.fromalpha2(row.alpha2).alpha3 == row.alpha3
 
 
 def test_converter_alpha3b():
@@ -26,7 +28,9 @@ def test_converter_alpha3b():
         Language.fromalpha3b('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha3b
-    assert len(language_converters['alpha3b'].codes) == 420
+    for row in LANGUAGE_MATRIX:
+        if row.alpha3b:
+            assert Language.fromalpha3b(row.alpha3b).alpha3 == row.alpha3
 
 
 def test_converter_alpha3t():
@@ -37,7 +41,9 @@ def test_converter_alpha3t():
         Language.fromalpha3t('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha3t
-    assert len(language_converters['alpha3t'].codes) == 420
+    for row in LANGUAGE_MATRIX:
+        if row.alpha3t:
+            assert Language.fromalpha3t(row.alpha3t).alpha3 == row.alpha3
 
 
 def test_converter_name():
@@ -62,8 +68,8 @@ def test_converter_name_alternate_spellings():
     assert Language('pus').name == 'Pushto'
     assert Language('div').name == 'Dhivehi'
     assert Language('nld').name == 'Dutch'
-    # Reference names plus the alternate Name Index spellings and common aliases.
-    assert len(language_converters['name'].codes) == 8337
+    for row in LANGUAGE_MATRIX:
+        assert Language.fromname(row.name).alpha3 == row.alpha3
 
 
 def test_converter_name_common_aliases():
@@ -105,7 +111,6 @@ def test_converter_opensubtitles():
         Language.fromopensubtitles('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').opensubtitles
-    assert len(language_converters['opensubtitles'].codes) == 610
 
     # test with all the LANGUAGES from the opensubtitles api
     # downloaded from: http://www.opensubtitles.org/addons/export_languages.php

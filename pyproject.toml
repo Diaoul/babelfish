@@ -105,4 +105,4 @@ quote-style = "single"
 
 # https://docs.astral.sh/ty/
 [tool.ty.src]
-include = ["babelfish"]
+include = ["babelfish", "scripts"]

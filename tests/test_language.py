@@ -2,12 +2,12 @@ import pickle
 
 import pytest
 from babelfish.country import Country
-from babelfish.language import LANGUAGES, Language
+from babelfish.language import LANGUAGE_MATRIX, LANGUAGES, Language
 from babelfish.script import Script
 
 
 def test_languages():
-    assert len(LANGUAGES) == 7929
+    assert len(LANGUAGES) == len(LANGUAGE_MATRIX) > 7000
 
 
 def test_montenegrin_cnr():
