@@ -19,7 +19,7 @@
     },
     {
       description: "These run with CI and laptop credentials",
-      matchManagers: ["github-actions", "mise"],
+      matchManagers: ["github-actions", "pyenv"],
       minimumReleaseAge: "3 days",
     },
   ],
