@@ -48,8 +48,7 @@ Country-specific language:
 
 Language with specific script:
 ```python
->>> language = babelfish.Language.fromalpha2('sr')
->>> language.script = babelfish.Script('Cyrl')
+>>> language = babelfish.Language('srp', script='Cyrl')
 >>> language
 <Language [sr-Cyrl]>
 ```
