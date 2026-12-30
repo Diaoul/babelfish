@@ -13,19 +13,20 @@ from .compat import resource_stream
 from .converters import ConverterManager, CountryReverseConverter
 
 #: The namedtuple used in the :data:`COUNTRY_MATRIX`
-IsoCountry = namedtuple('IsoCountry', ['name', 'alpha2'])
+IsoCountry = namedtuple('IsoCountry', ['name', 'alpha2', 'other_names'])
 
 #: Country code to country name mapping
 COUNTRIES: dict[str, str] = {}
 
-#: List of countries in the ISO-3166-1 as namedtuple of name, code
+#: List of countries in the ISO-3166-1 as namedtuple of name, alpha2 and other_names
 COUNTRY_MATRIX: list[IsoCountry] = []
 
 
 with resource_stream('babelfish', 'data/iso-3166-1.txt') as f:
     f.readline()
     for raw_line in f:
-        iso_country = IsoCountry(*raw_line.decode('utf-8').strip().split(';'))
+        alpha2, name, other_names = raw_line.decode('utf-8').rstrip('\n').split(';')
+        iso_country = IsoCountry(name, alpha2, tuple(filter(None, other_names.split('|'))))
         COUNTRIES[iso_country.alpha2] = iso_country.name
         COUNTRY_MATRIX.append(iso_country)
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 import sys
 import urllib.request
+from functools import cache
 from pathlib import Path
 from typing import NamedTuple
 
@@ -17,6 +18,10 @@ LANGUAGES = 'iso-639-3.tab'
 LANGUAGE_NAMES = 'iso-639-3_Name_Index.tab'
 SCRIPTS = 'iso15924.txt'
 REGIONS = 'un-m49.txt'
+COUNTRIES = 'iso-3166-1.txt'
+REGISTRY = 'https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry'
+# The registry does not tell these codes, reserved or for private use, from the assigned ones
+NOT_COUNTRIES = {'AA', 'AC', 'CP', 'CQ', 'DG', 'EA', 'EU', 'EZ', 'IC', 'TA', 'UN', 'ZZ'}
 
 
 class Source(NamedTuple):
@@ -32,17 +37,12 @@ SOURCES = {
     LANGUAGES: Source('ISO 639-3', f'{SIL}/{LANGUAGES}', '\t', 8, r'[a-z]{3}', 6),
     LANGUAGE_NAMES: Source('ISO 639-3 names', f'{SIL}/{LANGUAGE_NAMES}', '\t', 3, r'[a-z]{3}', 1),
     SCRIPTS: Source('ISO 15924', 'https://www.unicode.org/iso15924/iso15924.txt', ';', 7, r'[A-Z][a-z]{3}', 2),
-    REGIONS: Source(
-        'UN M.49',
-        'https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry',
-        ';',
-        2,
-        r'[0-9]{3}',
-        1,
-    ),
+    REGIONS: Source('UN M.49', REGISTRY, ';', 2, r'[0-9]{3}', 1),
+    COUNTRIES: Source('ISO 3166-1', REGISTRY, ';', 3, r'[A-Z]{2}', 1),
 }
 
 
+@cache
 def download(url: str) -> bytes:
     # SIL answers 403 to urllib's default user agent
     request = urllib.request.Request(url, headers={'User-Agent': 'iso-data-updater'})  # noqa: S310
@@ -53,6 +53,16 @@ def download(url: str) -> bytes:
 def extract_regions(registry: bytes) -> bytes:
     regions = re.findall(r'^Type: region\nSubtag: ([0-9]{3})\nDescription: (.+)$', registry.decode(), re.MULTILINE)
     return '\n'.join(['UN M.49 code;Region name', *map(';'.join, regions), '']).encode()
+
+
+def extract_countries(registry: bytes) -> bytes:
+    lines = ['ISO 3166-1 alpha-2 code;Country name;Other names']
+    for record in registry.decode().split('%%\n'):
+        code = re.search(r'^Type: region\nSubtag: ([A-Z]{2})$', record, re.MULTILINE)
+        if code and code[1] not in NOT_COUNTRIES and '\nDeprecated: ' not in record:
+            name, *others = re.findall(r'^Description: (.+)$', record, re.MULTILINE)
+            lines.append(f'{code[1]};{name};{"|".join(others)}')
+    return '\n'.join([*lines, '']).encode()
 
 
 def parse(filename: str, content: bytes) -> list[list[str]]:
@@ -92,6 +102,8 @@ def main() -> None:
         old, new = (DATA / filename).read_bytes(), download(source.url)
         if filename == REGIONS:
             new = extract_regions(new)
+        elif filename == COUNTRIES:
+            new = extract_countries(new)
         old_rows, new_rows = parse(filename, old), parse(filename, new)
         if len(new_rows) < 0.95 * len(old_rows):
             sys.exit(f'{filename}: only {len(new_rows)} rows, down from {len(old_rows)}')

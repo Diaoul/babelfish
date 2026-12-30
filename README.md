@@ -81,7 +81,7 @@ Then read it in any form:
 
 ```python
 >>> Country('GB').name
-'UNITED KINGDOM'
+'United Kingdom'
 >>> Country.fromname('United Kingdom')
 <Country [GB]>
 >>> Region('419').name

@@ -20,9 +20,10 @@ class CountryNameConverter(CountryReverseConverter):
         self.to_name = {}
         self.from_name = CaseInsensitiveDict()
         for country in COUNTRY_MATRIX:
-            self.codes.add(country.name)
             self.to_name[country.alpha2] = country.name
-            self.from_name[country.name] = country.alpha2
+            for name in (country.name, *country.other_names):
+                self.codes.add(name)
+                self.from_name[name] = country.alpha2
 
     def convert(self, alpha2: str) -> str:
         if alpha2 not in self.to_name:
