@@ -7,7 +7,14 @@ from babelfish.script import Script
 
 
 def test_languages():
-    assert len(LANGUAGES) == 7874
+    assert len(LANGUAGES) == 7929
+
+
+def test_montenegrin_cnr():
+    # Regression for stale ISO 639-3 data (issue #52): 'cnr' (Montenegrin) was
+    # added to ISO 639-3 in 2017 and must resolve as a valid language.
+    assert 'cnr' in LANGUAGES
+    assert Language('cnr').name == 'Montenegrin'
 
 
 def test_eq():
@@ -96,6 +103,13 @@ def test_str_ietf_format():
 
 def test_fromietf_with_country_and_script():
     assert Language.fromietf('fra-FR-Latn') == Language('fra', 'FR', 'Latn')
+
+
+def test_fromietf_with_script_before_country():
+    # Canonical BCP 47 order is language-script-region.
+    assert Language.fromietf('zh-Hans-CN') == Language('zho', 'CN', 'Hans')
+    assert Language.fromietf('sr-Cyrl-RS') == Language('srp', 'RS', 'Cyrl')
+    assert Language.fromietf('zh-Hant-TW') == Language('zho', 'TW', 'Hant')
 
 
 def test_fromietf_with_country_and_no_script():

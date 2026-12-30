@@ -4,8 +4,6 @@
 #
 from __future__ import annotations
 
-from typing import cast
-
 from babelfish.exceptions import LanguageReverseError
 from babelfish.language import language_converters
 
@@ -49,7 +47,6 @@ class OpenSubtitlesConverter(LanguageReverseConverter):
         if code in self.from_opensubtitles:
             return (*self.from_opensubtitles[code], None)
         for conv in [self.alpha3b_converter, self.alpha2_converter]:
-            conv = cast(LanguageReverseConverter, conv)
             try:
                 return conv.reverse(code)
             except LanguageReverseError:

@@ -1,48 +1,61 @@
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.poetry]
+[project]
 name = "babelfish"
 version = "0.6.1"
 description = "A module to work with countries and languages"
-authors = [
-    "Antoine Bertin <ant.bertin@gmail.com>",
-    "Nicolas Wack <wackou@gmail.com>",
-    "Rémi Alvergnat <toilal.dev@gmail.com>",
-]
-license = "BSD-3-Clause"
 readme = "README.md"
-repository = "https://github.com/Diaoul/babelfish"
-keywords = [
-    "language",
-    "country",
-    "locale",
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Antoine Bertin", email = "ant.bertin@gmail.com" },
+    { name = "Nicolas Wack", email = "wackou@gmail.com" },
+    { name = "Rémi Alvergnat", email = "toilal.dev@gmail.com" },
 ]
+keywords = ["language", "country", "locale"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: BSD License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Software Development :: Internationalization",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
 ]
 
-[tool.poetry.dependencies]
-python = "^3.8"
-importlib-resources = {version = "^5.0", python = "<3.9"}
-importlib-metadata = {version = "^4.6", python = "<3.10"}
+[project.urls]
+Homepage = "https://github.com/subliminal-org/babelfish"
+Source = "https://github.com/subliminal-org/babelfish"
+Issues = "https://github.com/subliminal-org/babelfish/issues"
+Changelog = "https://github.com/subliminal-org/babelfish/blob/main/CHANGELOG.md"
 
-[tool.poetry.group.dev.dependencies]
-pytest = "^8.2.0"
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.8", "ty==1.5.0"]
+
+[tool.hatch.build.targets.sdist]
+include = ["babelfish", "tests", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+
+[tool.coverage.run]
+source = ["babelfish"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
 
 
 # https://docs.astral.sh/ruff/
@@ -51,19 +64,16 @@ line-length = 120
 src = ["babelfish", "tests"]
 
 [tool.ruff.lint]
-pydocstyle = { convention = "pep257" }
 select = [
     "E",      # style errors
     "F",      # flakes
     "W",      # warnings
-#    "D",      # pydocstyle
-#    "D417",   # Missing argument descriptions in Docstrings
     "I",      # isort
     "UP",     # pyupgrade
     "S",      # bandit
     "C4",     # flake8-comprehensions
     "B",      # flake8-bugbear
-    "TCH",    # flake8-typecheck
+    "TC",     # flake8-type-checking
     "TID",    # flake8-tidy-imports
     "RUF",    # ruff-specific rules
     "ISC",    # flake8-implicit-str-concat
@@ -80,19 +90,12 @@ select = [
     "ASYNC",  # flake8-async
     "TRY",    # tryceratops
 ]
-ignore = [
-    "D105",   # Missing docstring in magic method
-    "D107",   # Missing docstring in `__init__`
-    "D401",   # First line should be in imperative mood
-]
 
 [tool.ruff.lint.flake8-pytest-style]
 mark-parentheses = true
 
 [tool.ruff.lint.per-file-ignores]
-"docs/conf*.py" = ["ALL"]
-"babelfish/__init__.py" = ["E402"]
-"tests/*.py" = ["D", "S", "RUF012", "ANN", "FBT", "PT011"]
+"tests/*.py" = ["S", "ANN", "PT011"]
 
 # https://docs.astral.sh/ruff/formatter/
 [tool.ruff.format]
@@ -100,6 +103,6 @@ docstring-code-format = true
 quote-style = "single"
 
 
-# https://mypy.readthedocs.io/en/stable/config_file.html
-[tool.mypy]
-pretty = true
+# https://docs.astral.sh/ty/
+[tool.ty.src]
+include = ["babelfish"]

@@ -26,7 +26,7 @@ def test_converter_alpha3b():
         Language.fromalpha3b('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha3b
-    assert len(language_converters['alpha3b'].codes) == 418
+    assert len(language_converters['alpha3b'].codes) == 420
 
 
 def test_converter_alpha3t():
@@ -37,7 +37,7 @@ def test_converter_alpha3t():
         Language.fromalpha3t('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').alpha3t
-    assert len(language_converters['alpha3t'].codes) == 418
+    assert len(language_converters['alpha3t'].codes) == 420
 
 
 def test_converter_name():
@@ -63,7 +63,7 @@ def test_converter_name_alternate_spellings():
     assert Language('div').name == 'Dhivehi'
     assert Language('nld').name == 'Dutch'
     # Reference names plus the alternate Name Index spellings and common aliases.
-    assert len(language_converters['name'].codes) == 8332
+    assert len(language_converters['name'].codes) == 8337
 
 
 def test_converter_name_common_aliases():
@@ -81,7 +81,9 @@ def test_converter_scope():
 
 
 def test_converter_type():
-    assert language_converters['type'].codes == {'A', 'C', 'E', 'H', 'L', 'S'}
+    # ISO 639-3 reclassified all 'A' (ancient) languages as 'H' (historical),
+    # so no language currently carries the 'A' type.
+    assert language_converters['type'].codes == {'C', 'E', 'H', 'L', 'S'}
     assert Language('eng').type == 'living'
     assert Language('und').type == 'special'
 
@@ -94,15 +96,16 @@ def test_converter_opensubtitles():
     assert Language.fromopensubtitles('pob') == Language('por', 'BR')
     assert Language.fromopensubtitles('zht') == Language('zho', 'TW')
     assert Language.fromopensubtitles('pb') == Language('por', 'BR')
-    # Montenegrin is not recognized as an ISO language (yet?) but for now it is
-    # unofficially accepted as Serbian from Montenegro
+    # ISO 639-3 now has a dedicated code for Montenegrin ('cnr', added 2017),
+    # but the OpenSubtitles 'mne' code is still mapped to Serbian from
+    # Montenegro for backward compatibility.
     assert Language.fromopensubtitles('mne') == Language('srp', 'ME')
     assert Language.fromcode('pob', 'opensubtitles') == Language('por', 'BR')
     with pytest.raises(LanguageReverseError):
         Language.fromopensubtitles('zzz')
     with pytest.raises(LanguageConvertError):
         Language('aaa').opensubtitles
-    assert len(language_converters['opensubtitles'].codes) == 608
+    assert len(language_converters['opensubtitles'].codes) == 610
 
     # test with all the LANGUAGES from the opensubtitles api
     # downloaded from: http://www.opensubtitles.org/addons/export_languages.php

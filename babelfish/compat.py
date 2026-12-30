@@ -4,23 +4,10 @@
 #
 from __future__ import annotations
 
-from sys import version_info as _python
+from importlib.metadata import EntryPoint as _EntryPoint
+from importlib.metadata import EntryPoints, entry_points
+from importlib.resources import files
 from typing import IO, Any
-
-if _python >= (3, 9):
-    # introduced in python 3.9
-    from importlib.resources import files
-else:
-    from importlib_resources import files  # type: ignore[import-not-found,no-redef]
-
-
-if _python >= (3, 10):
-    # .select() was introduced in 3.10
-    from importlib.metadata import EntryPoint as _EntryPoint
-    from importlib.metadata import EntryPoints, entry_points
-else:
-    from importlib_metadata import EntryPoint as _EntryPoint  # type: ignore[assignment]
-    from importlib_metadata import EntryPoints, entry_points  # type: ignore[assignment]
 
 
 def resource_stream(pkg: str, path: str) -> IO[bytes]:
@@ -34,7 +21,4 @@ def iter_entry_points(group: str, **kwargs: Any) -> EntryPoints:
 class EntryPoint(_EntryPoint):
     @staticmethod
     def parse(eps: str) -> EntryPoint:
-        return EntryPoint(*map(str.strip, eps.split('=')), None)  # type: ignore[call-arg]
-
-    def resolve(self) -> Any:
-        return self.load()
+        return EntryPoint(*map(str.strip, eps.split('=')), '')
