@@ -1,76 +1,172 @@
-# BabelFish
-BabelFish is a Python library to work with countries and languages.
+# 🐠 BabelFish
 
 [![CI](https://github.com/subliminal-org/babelfish/actions/workflows/ci.yaml/badge.svg)](https://github.com/subliminal-org/babelfish/actions/workflows/ci.yaml)
+[![PyPI](https://img.shields.io/pypi/v/babelfish)](https://pypi.org/project/babelfish/)
+[![Python](https://img.shields.io/pypi/pyversions/babelfish)](https://pypi.org/project/babelfish/)
+[![License](https://img.shields.io/pypi/l/babelfish)](https://github.com/subliminal-org/babelfish/blob/main/LICENSE)
 
-## Usage
-BabelFish provides scripts, countries and languages from their respective ISO
-standards and a handy way to manipulate them with converters.
+Is it `fr`, `fra`, `fre` or `French`? BabelFish is a Python library that turns any of them into the same
+language, and back into whichever code you need.
 
-### Script
-Script representation from 4-letter code (ISO-15924):
 ```python
->>> import babelfish
->>> script = babelfish.Script('Hira')
->>> script
-<Script [Hira]>
+>>> from babelfish import Language
+>>> Language.fromalpha2('fr') == Language.fromalpha3b('fre') == Language.fromname('French')
+True
+>>> Language.fromietf('pt-BR').name
+'Portuguese'
 ```
 
-### Country
-Country representation from 2-letter code (ISO-3166):
-```python
->>> country = babelfish.Country('GB')
->>> country
-<Country [GB]>
+## ✨ Features
+
+- 🗣️ **Languages** - ISO 639-3, with an optional country and script
+- 🌍 **Countries** - ISO 3166-1
+- ✍️ **Scripts** - ISO 15924
+- 🔄 **Converters** - Between ISO 639 codes, IETF tags, English names and OpenSubtitles codes
+- 🧩 **Extensible** - Add your own codes with a few lines, or from another package
+- 🔒 **Immutable** - Languages compare by value and work as dictionary keys
+- 🪶 **Lightweight** - Fully typed, with no dependencies
+
+## 📦 Installation
+
+```sh
+uv add babelfish
+# or
+pip install babelfish
 ```
 
-Built-in country converters (name):
-```python
->>> country = babelfish.Country.fromname('United Kingdom')
->>> country
-<Country [GB]>
-```
+## 🚀 Usage
 
-### Language
-Language representation from 3-letter code (ISO-639-3):
+### 🗣️ Languages
+
+Create a language from its 3-letter ISO 639-3 code, with a country or a script if it needs one:
+
 ```python
->>> language = babelfish.Language("eng")
->>> language
+>>> from babelfish import Country, Language, Script
+>>> Language('eng')
 <Language [en]>
-```
-
-Country-specific language:
-```python
->>> language = babelfish.Language('por', 'BR')
->>> language
+>>> Language('por', 'BR')
 <Language [pt-BR]>
-```
-
-Language with specific script:
-```python
->>> language = babelfish.Language('srp', script='Cyrl')
->>> language
+>>> Language('srp', script='Cyrl')
 <Language [sr-Cyrl]>
 ```
 
-Built-in language converters (alpha2, alpha3b, alpha3t, name, scope, type and opensubtitles):
+Or from any other code, with `from` followed by the converter's name:
+
 ```python
->>> language = babelfish.Language('por', 'BR')
->>> language.alpha2
-'pt'
->>> language.name
-'Portuguese'
->>> language.scope
-'individual'
->>> language.type
-'living'
->>> language.opensubtitles
-'pob'
->>> babelfish.Language.fromalpha3b('fre')
+>>> Language.fromietf('pt-BR')
+<Language [pt-BR]>
+>>> Language.fromname('french')
 <Language [fr]>
+>>> Language.fromopensubtitles('pob')
+<Language [pt-BR]>
 ```
 
-## License
-BabelFish is licensed under the [3-clause BSD license](http://opensource.org/licenses/BSD-3-Clause>)
+Then read it in any form:
 
-Copyright (c) 2013, the BabelFish authors and contributors.
+```python
+>>> language = Language('por', 'BR')
+>>> str(language)
+'pt-BR'
+>>> language.alpha2
+'pt'
+>>> language.opensubtitles
+'pob'
+>>> language.country
+<Country [BR]>
+```
+
+### 🌍 Countries and scripts
+
+```python
+>>> Country('GB').name
+'UNITED KINGDOM'
+>>> Country.fromname('United Kingdom')
+<Country [GB]>
+>>> Script('Hira').name
+'Hiragana'
+```
+
+### 🤷 Unknown codes
+
+An invalid code raises a `ValueError`, unless you give a fallback. The undetermined language, `und`, is falsy:
+
+```python
+>>> language = Language('xxx', unknown='und')
+>>> language
+<Language [und]>
+>>> bool(language)
+False
+```
+
+A converter that can't find a match raises a `LanguageReverseError` or a `LanguageConvertError`, both subclasses
+of `babelfish.Error`:
+
+```python
+>>> import babelfish
+>>> try:
+...     Language.fromalpha2('xx')
+... except babelfish.LanguageReverseError:
+...     print('No such language')
+No such language
+```
+
+## 🔄 Converters
+
+| Converter | `Language('fra')` | Create from it |
+| :-------- | :---------------- | :------------: |
+| `alpha2` (ISO 639-1) | `fr` | ✅ |
+| `alpha3b` (ISO 639-2/B) | `fre` | ✅ |
+| `alpha3t` (ISO 639-2/T) | `fra` | ✅ |
+| `name` | `French` | ✅ |
+| `opensubtitles` | `fre` | ✅ |
+| `scope` | `individual` | ❌ |
+| `type` | `living` | ❌ |
+
+IETF tags are built in rather than a converter: use `Language.fromietf()` to read one and `str()` to write one.
+
+### 🧩 Write your own
+
+Map ISO 639-3 codes to yours, and register the converter under the name you want:
+
+```python
+>>> class EmojiConverter(babelfish.LanguageEquivalenceConverter):
+...     SYMBOLS = {'fra': '🥖', 'ita': '🍕'}
+>>> babelfish.language_converters['emoji'] = EmojiConverter()
+>>> Language('fra').emoji
+'🥖'
+>>> Language.fromemoji('🍕')
+<Language [it]>
+```
+
+For more control, such as using the country, subclass `LanguageReverseConverter` instead.
+
+To provide a converter from your own package, declare an entry point and BabelFish finds it by itself:
+
+```toml
+[project.entry-points."babelfish.language_converters"]
+emoji = "mypackage.converters:EmojiConverter"
+```
+
+## 💡 Used by
+
+- [subliminal](https://github.com/Diaoul/subliminal) - Subtitles, faster than your thoughts
+- [GuessIt](https://github.com/guessit-io/guessit) - Extract information from video file names
+- [KnowIt](https://github.com/ratoaq2/knowit) - Extract metadata from media files
+
+## 🤝 Contributing
+
+Read the [contributing guidelines](https://github.com/subliminal-org/.github/blob/main/CONTRIBUTING.md) first. With
+[mise](https://mise.jdx.dev) installed:
+
+```sh
+mise run setup   # install everything
+mise run test    # run the tests, README examples included
+mise run lint    # check formatting, lint and types
+mise run format  # fix what can be fixed
+```
+
+Changes in each version are in the [changelog](https://github.com/subliminal-org/babelfish/blob/main/CHANGELOG.md).
+
+## 📄 License
+
+[BSD 3-Clause](https://github.com/subliminal-org/babelfish/blob/main/LICENSE) © the BabelFish authors and contributors
