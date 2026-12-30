@@ -7,6 +7,7 @@
     "helpers:pinGitHubActionDigestsToSemver",
     ":semanticCommits",
   ],
+  minimumReleaseAge: "3 days",
   lockFileMaintenance: {
     enabled: true,
     automerge: true,
@@ -18,9 +19,9 @@
       automerge: true,
     },
     {
-      description: "These run with CI and laptop credentials",
-      matchManagers: ["github-actions", "pyenv"],
-      minimumReleaseAge: "3 days",
+      description: "These can write to the repository or publish, and CI doesn't run them on a branch",
+      matchPackageNames: ["googleapis/release-please-action", "peter-evans/create-pull-request", "pypa/gh-action-pypi-publish"],
+      automerge: false,
     },
   ],
 }

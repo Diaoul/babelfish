@@ -42,6 +42,10 @@ Changelog = "https://github.com/subliminal-org/babelfish/blob/main/CHANGELOG.md"
 [dependency-groups]
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.8", "ty==1.5.0"]
 
+[tool.uv]
+# Lock file maintenance ignores the minimumReleaseAge of Renovate.
+exclude-newer = "3 days"
+
 [tool.hatch.build.targets.sdist]
 include = ["babelfish", "tests", "CHANGELOG.md"]
 
