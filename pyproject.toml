@@ -63,13 +63,10 @@ line-length = 120
 src = ["babelfish", "tests"]
 
 [tool.ruff.lint]
-pydocstyle = { convention = "pep257" }
 select = [
     "E",      # style errors
     "F",      # flakes
     "W",      # warnings
-#    "D",      # pydocstyle
-#    "D417",   # Missing argument descriptions in Docstrings
     "I",      # isort
     "UP",     # pyupgrade
     "S",      # bandit
@@ -92,18 +89,12 @@ select = [
     "ASYNC",  # flake8-async
     "TRY",    # tryceratops
 ]
-ignore = [
-    "D105",   # Missing docstring in magic method
-    "D107",   # Missing docstring in `__init__`
-    "D401",   # First line should be in imperative mood
-]
 
 [tool.ruff.lint.flake8-pytest-style]
 mark-parentheses = true
 
 [tool.ruff.lint.per-file-ignores]
-"babelfish/__init__.py" = ["E402"]
-"tests/*.py" = ["D", "S", "RUF012", "ANN", "FBT", "PT011"]
+"tests/*.py" = ["S", "ANN", "PT011"]
 
 # https://docs.astral.sh/ruff/formatter/
 [tool.ruff.format]
