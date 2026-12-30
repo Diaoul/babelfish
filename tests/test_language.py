@@ -98,6 +98,13 @@ def test_fromietf_with_country_and_script():
     assert Language.fromietf('fra-FR-Latn') == Language('fra', 'FR', 'Latn')
 
 
+def test_fromietf_with_script_before_country():
+    # Canonical BCP 47 order is language-script-region.
+    assert Language.fromietf('zh-Hans-CN') == Language('zho', 'CN', 'Hans')
+    assert Language.fromietf('sr-Cyrl-RS') == Language('srp', 'RS', 'Cyrl')
+    assert Language.fromietf('zh-Hant-TW') == Language('zho', 'TW', 'Hant')
+
+
 def test_fromietf_with_country_and_no_script():
     assert Language.fromietf('fr-FR') == Language('fra', 'FR')
 
