@@ -10,16 +10,16 @@ from dataclasses import dataclass
 from .compat import resource_stream
 
 #: The namedtuple used in the :data:`SCRIPT_MATRIX`
-IsoScript = namedtuple('IsoScript', ['code', 'number', 'name', 'french_name', 'pva', 'date'])
+IsoScript = namedtuple('IsoScript', ['code', 'number', 'name', 'french_name', 'pva', 'unicode_version', 'date'])
 
 #: Script code to script name mapping
 SCRIPTS: dict[str, str] = {}
 
-#: List of scripts in the ISO-15924 as namedtuple of code, number, name, french_name, pva and date
+#: List of scripts in the ISO-15924 as namedtuple of code, number, name, french_name, pva, unicode_version and date
 SCRIPT_MATRIX: list[IsoScript] = []
 
 
-with resource_stream('babelfish', 'data/iso15924-utf8-20131012.txt') as f:
+with resource_stream('babelfish', 'data/iso15924.txt') as f:
     f.readline()
     for raw_line in f:
         line = raw_line.decode('utf-8').strip()
