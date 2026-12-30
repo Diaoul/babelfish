@@ -3,7 +3,8 @@
 Read the [contributing guidelines](https://github.com/subliminal-org/.github/blob/main/CONTRIBUTING.md)
 first: they set which models may write code and what a pull request must disclose.
 
-- Run `mise run lint` and `mise run test` before you finish. README examples are tests.
+- Run `uv run ruff format --check`, `uv run ruff check`, `uv run ty check` and `uv run pytest --cov`
+  before you finish. README examples are tests.
 - Data comes from published standards only (ISO, SIL, IANA). No demonyms or other hand-made
   lists: those belong in a separate package that registers a converter.
 - Don't edit `babelfish/data/` by hand: `scripts/update_data.py` replaces every file there

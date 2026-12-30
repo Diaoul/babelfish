@@ -22,16 +22,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-      - run: mise run setup
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked
       - id: update
         run: |
-          python scripts/update_data.py > "$RUNNER_TEMP/update.md"
+          uv run --no-sync python scripts/update_data.py > "$RUNNER_TEMP/update.md"
           echo "title=$(head -n 1 "$RUNNER_TEMP/update.md")" >> "$GITHUB_OUTPUT"
           tail -n +2 "$RUNNER_TEMP/update.md" > "$RUNNER_TEMP/body.md"
       # A pull request opened with GITHUB_TOKEN does not start CI by itself.
       - if: steps.update.outputs.title != ''
-        run: mise run test
+        run: uv run --no-sync pytest --cov
       - if: steps.update.outputs.title != ''
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:

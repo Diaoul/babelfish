@@ -161,13 +161,13 @@ emoji = "mypackage.converters:EmojiConverter"
 ## 🤝 Contributing
 
 Read the [contributing guidelines](https://github.com/subliminal-org/.github/blob/main/CONTRIBUTING.md) first. With
-[mise](https://mise.jdx.dev) installed:
+[uv](https://docs.astral.sh/uv/) installed:
 
 ```sh
-mise run setup   # install everything
-mise run test    # run the tests, README examples included
-mise run lint    # check formatting, lint and types
-mise run format  # fix what can be fixed
+uv run pytest --cov      # run the tests, README examples included
+uv run ruff format       # format the code
+uv run ruff check --fix  # lint, and fix what can be fixed
+uv run ty check          # check types
 ```
 
 Changes in each version are in the [changelog](https://github.com/subliminal-org/babelfish/blob/main/CHANGELOG.md).
