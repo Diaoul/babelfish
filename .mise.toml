@@ -15,7 +15,7 @@ run = "pytest --cov --cov-report=term-missing"
 
 [tasks.lint]
 description = "Check formatting, lint and types"
-run = ["ruff format --check", "ruff check", "mypy"]
+run = ["ruff format --check", "ruff check", "ty check"]
 
 [tasks.format]
 description = "Format and fix what ruff can"

@@ -39,7 +39,7 @@ Issues = "https://github.com/Diaoul/babelfish/issues"
 Changelog = "https://github.com/Diaoul/babelfish/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-dev = ["mypy==2.5.0", "pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.8"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.8", "ty==1.5.0"]
 
 [tool.hatch.build.targets.sdist]
 include = ["babelfish", "tests", "CHANGELOG.md"]
@@ -111,8 +111,6 @@ docstring-code-format = true
 quote-style = "single"
 
 
-# https://mypy.readthedocs.io/en/stable/config_file.html
-[tool.mypy]
-files = ["babelfish"]
-strict = true
-pretty = true
+# https://docs.astral.sh/ty/
+[tool.ty.src]
+include = ["babelfish"]
