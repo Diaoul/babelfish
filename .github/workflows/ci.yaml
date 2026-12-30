@@ -5,6 +5,11 @@ on:
     # Renovate merges its branches once their checks pass, without a pull request.
     branches: [main, "renovate/**"]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Version to publish on PyPI, such as 0.7.0rc1
+        required: true
 
 permissions:
   contents: read
@@ -48,6 +53,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+      - if: inputs.prerelease
+        env:
+          VERSION: ${{ inputs.prerelease }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(a|b|rc)[0-9]+$ ]]
+          uv version --frozen "$VERSION"
       - run: uv build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -70,8 +81,9 @@ jobs:
 
   # A release created with GITHUB_TOKEN triggers no other workflow, so publishing happens here.
   publish:
-    needs: release
-    if: needs.release.outputs.release_created == 'true'
+    needs: [lint, test, build, release]
+    # The release job is skipped for a prerelease, which would skip this one too.
+    if: ${{ !failure() && !cancelled() && (needs.release.outputs.release_created == 'true' || inputs.prerelease) }}
     runs-on: ubuntu-latest
     environment:
       name: pypi
