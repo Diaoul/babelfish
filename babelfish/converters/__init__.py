@@ -13,30 +13,9 @@ from babelfish.exceptions import LanguageConvertError, LanguageReverseError
 V = TypeVar('V')
 
 
-# from https://github.com/kennethreitz/requests/blob/master/requests/structures.py
+# Adapted from https://github.com/psf/requests/blob/main/src/requests/structures.py
 class CaseInsensitiveDict(Generic[V], MutableMapping[str, V]):
-    """A case-insensitive ``dict``-like object.
-
-    Implements all methods and operations of
-    ``collections.abc.MutableMapping`` as well as dict's ``copy``. Also
-    provides ``lower_items``.
-
-    All keys are expected to be strings. The structure remembers the
-    case of the last key to be set, and ``iter(instance)``,
-    ``keys()``, ``items()``, ``iterkeys()``, and ``iteritems()``
-    will contain case-sensitive keys. However, querying and contains
-    testing is case insensitive:
-
-        cid = CaseInsensitiveDict()
-        cid['English'] = 'eng'
-        cid['ENGLISH'] == 'eng'  # True
-        list(cid) == ['English']  # True
-
-    If the constructor, ``.update``, or equality comparison
-    operations are given keys that have equal ``.lower()``s, the
-    behavior is undefined.
-
-    """
+    """A case-insensitive dict that remembers the case of the last key set."""
 
     _store: dict[str, tuple[str, V]]
 
@@ -47,8 +26,6 @@ class CaseInsensitiveDict(Generic[V], MutableMapping[str, V]):
         self.update(data, **kwargs)
 
     def __setitem__(self, key: str, value: V) -> None:
-        # Use the lowercased key for lookups, but store the actual
-        # key alongside the value.
         self._store[key.lower()] = (key, value)
 
     def __getitem__(self, key: str) -> V:
@@ -64,7 +41,6 @@ class CaseInsensitiveDict(Generic[V], MutableMapping[str, V]):
         return len(self._store)
 
     def lower_items(self) -> Iterator[tuple[str, V]]:
-        """Like iteritems(), but with all lowercase keys."""
         return ((lowerkey, keyval[1]) for (lowerkey, keyval) in self._store.items())
 
     def __eq__(self, other: Any) -> bool:
@@ -72,90 +48,38 @@ class CaseInsensitiveDict(Generic[V], MutableMapping[str, V]):
             other = CaseInsensitiveDict(other)
         else:
             return NotImplemented
-        # Compare insensitively
         return dict(self.lower_items()) == dict(other.lower_items())
 
-    # Copy is required
     def copy(self) -> CaseInsensitiveDict[V]:
-        """Make a shallow copy."""
         return CaseInsensitiveDict(self._store.values())
 
     def __repr__(self) -> str:
         return f'{self.__class__.__name__}({dict(self.items())!r})'
 
 
-#: The alpha3, country and script codes, optionally followed by the region code
+# The alpha3, country and script codes, optionally followed by the region code
 LanguageCodes = tuple[str, str | None, str | None] | tuple[str, str | None, str | None, str | None]
 
 
 class LanguageConverter:
-    """A :class:`LanguageConverter` supports converting an alpha3 language code with an
-    alpha2 country code and a script code into a custom code.
-
-    .. attribute:: codes
-
-        Set of possible custom codes
-
-    """
-
     def convert(self, alpha3: str, country: str | None = None, script: str | None = None) -> str:
-        """Convert an alpha3 language code with an alpha2 country code and a script code
-        into a custom code.
+        """Raise `LanguageConvertError` when there is no match.
 
-        :param string alpha3: ISO-639-3 language code
-        :param country: ISO-3166 country code, if any
-        :type country: string or None
-        :param script: ISO-15924 script code, if any
-        :type script: string or None
-        :return: the corresponding custom code
-        :rtype: string
-        :raise: :class:`~babelfish.exceptions.LanguageConvertError`
-
-        A converter that also has a ``region`` parameter receives the UN M.49 region code, if any.
-
+        A converter that also has a `region` parameter receives the UN M.49 region code, if any.
         """
         raise NotImplementedError
 
 
 class LanguageReverseConverter(LanguageConverter):
-    """A :class:`LanguageConverter` able to reverse a custom code into a alpha3
-    ISO-639-3 language code, alpha2 ISO-3166-1 country code and ISO-15924 script code.
-
-    """
-
     codes: set[str]
 
     def reverse(self, code: str) -> LanguageCodes:
-        """Reverse a custom code into alpha3, country and script code, and optionally region code.
-
-        :param string code: custom code to reverse
-        :return: the corresponding alpha3 ISO-639-3 language code,
-            alpha2 ISO-3166-1 country code and ISO-15924 script code,
-            optionally followed by the UN M.49 region code
-        :rtype: tuple
-        :raise: :class:`~babelfish.exceptions.LanguageReverseError`
-
-        """
+        """Raise `LanguageReverseError` when there is no match."""
         raise NotImplementedError
 
 
 class LanguageEquivalenceConverter(LanguageReverseConverter):
-    """A :class:`LanguageEquivalenceConverter` is a utility class that allows you to
-    easily define a :class:`LanguageReverseConverter` by only specifying the dict from
-    alpha3 to their corresponding symbols.
-
-    You must specify the dict of equivalence as a class variable named SYMBOLS.
-
-    If you also set the class variable CASE_SENSITIVE to ``True`` then the reverse
-    conversion function will be case-sensitive (it is case-insensitive by default).
-
-    Example::
-
-        class MyCodeConverter(babelfish.LanguageEquivalenceConverter):
-            CASE_SENSITIVE = True
-            SYMBOLS = {'fra': 'mycode1', 'eng': 'mycode2'}
-
-    """
+    """A converter defined by `SYMBOLS`, which maps alpha3 codes to custom codes."""
 
     CASE_SENSITIVE: ClassVar[bool] = False
     SYMBOLS: ClassVar[dict[str, str]] = {}
@@ -191,42 +115,14 @@ class LanguageEquivalenceConverter(LanguageReverseConverter):
 
 
 class CountryConverter:
-    """A :class:`CountryConverter` supports converting an alpha2 country code
-    into a custom code.
-
-    .. attribute:: codes
-
-        Set of possible custom codes
-
-    """
-
     def convert(self, alpha2: str) -> str:
-        """Convert an alpha2 country code into a custom code.
-
-        :param string alpha2: ISO-3166-1 language code
-        :return: the corresponding custom code
-        :rtype: string
-        :raise: :class:`~babelfish.exceptions.CountryConvertError`
-
-        """
+        """Raise `CountryConvertError` when there is no match."""
         raise NotImplementedError
 
 
 class CountryReverseConverter(CountryConverter):
-    """A :class:`CountryConverter` able to reverse a custom code into a alpha2
-    ISO-3166-1 country code.
-
-    """
-
     def reverse(self, code: str) -> str:
-        """Reverse a custom code into alpha2 code.
-
-        :param string code: custom code to reverse
-        :return: the corresponding alpha2 ISO-3166-1 country code
-        :rtype: string
-        :raise: :class:`~babelfish.exceptions.CountryReverseError`
-
-        """
+        """Raise `CountryReverseError` when there is no match."""
         raise NotImplementedError
 
 
@@ -234,23 +130,7 @@ C = TypeVar('C', bound=CountryReverseConverter | LanguageReverseConverter)
 
 
 class ConverterManager(Generic[C]):
-    """Manager for babelfish converters behaving like a dict with lazy loading.
-
-    Loading is done in this order:
-
-    * Entry point converters
-    * Registered converters
-    * Internal converters
-
-    .. attribute:: entry_point
-
-        The entry point where to look for converters
-
-    .. attribute:: internal_converters
-
-        Internal converters with entry point syntax
-
-    """
+    """Converters by name, loaded on first access: `in` and iteration only see the loaded ones."""
 
     entry_point: ClassVar[str] = ''
     internal_converters: ClassVar[list[str]] = []
@@ -259,14 +139,10 @@ class ConverterManager(Generic[C]):
     converters: dict[str, C]
 
     def __init__(self) -> None:
-        #: Registered converters with entry point syntax
         self.registered_converters = []
-
-        #: Loaded converters
         self.converters = {}
 
     def __getitem__(self, name: str) -> C:
-        """Get a converter, lazy loading it if necessary."""
         if name in self.converters:
             return self.converters[name]
         for ep in iter_entry_points(self.entry_point):
@@ -280,35 +156,22 @@ class ConverterManager(Generic[C]):
         raise KeyError(name)
 
     def __setitem__(self, name: str, converter: C) -> None:
-        """Load a converter."""
         self.converters[name] = converter
 
     def __delitem__(self, name: str) -> None:
-        """Unload a converter."""
         del self.converters[name]
 
     def __iter__(self) -> Iterator[str]:
-        """Iterator over loaded converters."""
         return iter(self.converters)
 
     def register(self, entry_point: str) -> None:
-        """Register a converter.
-
-        :param string entry_point: converter to register (entry point syntax)
-        :raise: ValueError if already registered
-
-        """
+        """Register a converter written as `name = module:Class`."""
         if entry_point in self.registered_converters:
             msg = 'Already registered'
             raise ValueError(msg)
         self.registered_converters.insert(0, entry_point)
 
     def unregister(self, entry_point: str) -> None:
-        """Unregister a converter.
-
-        :param string entry_point: converter to unregister (entry point syntax)
-
-        """
         self.registered_converters.remove(entry_point)
 
     def __contains__(self, name: str) -> bool:

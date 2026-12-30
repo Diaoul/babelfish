@@ -9,13 +9,9 @@ from dataclasses import dataclass
 
 from .compat import resource_stream
 
-#: The namedtuple used in the :data:`SCRIPT_MATRIX`
 IsoScript = namedtuple('IsoScript', ['code', 'number', 'name', 'french_name', 'pva', 'unicode_version', 'date'])
 
-#: Script code to script name mapping
 SCRIPTS: dict[str, str] = {}
-
-#: List of scripts in the ISO-15924 as namedtuple of code, number, name, french_name, pva, unicode_version and date
 SCRIPT_MATRIX: list[IsoScript] = []
 
 
@@ -32,15 +28,8 @@ with resource_stream('babelfish', 'data/iso15924.txt') as f:
 
 @dataclass(frozen=True)
 class Script:
-    """A human writing system.
+    """A script, from its ISO 15924 code."""
 
-    A script is represented by a 4-letter code from the ISO-15924 standard
-
-    :param string script: 4-letter ISO-15924 script code
-
-    """
-
-    #: ISO-15924 4-letter script code
     script: str
 
     def __post_init__(self) -> None:
@@ -54,7 +43,6 @@ class Script:
 
     @property
     def name(self) -> str:
-        """English name of the script."""
         return SCRIPTS[self.code]
 
     def __repr__(self) -> str:

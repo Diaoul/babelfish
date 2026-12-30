@@ -17,13 +17,9 @@ from .exceptions import LanguageConvertError
 from .region import Region
 from .script import Script
 
-#: The namedtuple used in the :data:`LANGUAGE_MATRIX`
 IsoLanguage = namedtuple('IsoLanguage', ['alpha3', 'alpha3b', 'alpha3t', 'alpha2', 'scope', 'type', 'name', 'comment'])
 
-#: Language code set
 LANGUAGES = set()
-
-#: List of languages in the ISO-639-3 as namedtuple of alpha3, alpha3b, alpha3t, alpha2, scope, type, name and comment
 LANGUAGE_MATRIX = []
 
 
@@ -36,8 +32,6 @@ with resource_stream('babelfish', 'data/iso-639-3.tab') as f:
 
 
 class LanguageConverterManager(ConverterManager[LanguageReverseConverter]):
-    """:class:`~babelfish.converters.ConverterManager` for language converters."""
-
     entry_point: ClassVar[str] = 'babelfish.language_converters'
     internal_converters: ClassVar[list[str]] = [
         'alpha2 = babelfish.converters.alpha2:Alpha2Converter',
@@ -54,7 +48,6 @@ language_converters = LanguageConverterManager()
 
 
 def to_country(country: str | Country | None) -> Country | None:
-    """Convert to Country or None."""
     if isinstance(country, Country):
         return country
     if country is None:
@@ -63,7 +56,6 @@ def to_country(country: str | Country | None) -> Country | None:
 
 
 def to_script(script: str | Script | None) -> Script | None:
-    """Convert to Script or None."""
     if isinstance(script, Script):
         return script
     if script is None:
@@ -72,7 +64,6 @@ def to_script(script: str | Script | None) -> Script | None:
 
 
 def to_region(region: str | Region | None) -> Region | None:
-    """Convert to Region or None."""
     if isinstance(region, Region):
         return region
     if region is None:
@@ -81,11 +72,7 @@ def to_region(region: str | Region | None) -> Region | None:
 
 
 class LanguageMeta(type):
-    """The :class:`Language` metaclass.
-
-    Dynamically redirect :meth:`Language.frommycode` to :meth:`Language.fromcode` with the ``mycode`` `converter`
-
-    """
+    """Make `Language.fromname(code)` call `Language.fromcode(code, 'name')`, for any converter."""
 
     def __getattr__(cls, name: str) -> Any:
         if name.startswith('from'):
@@ -95,27 +82,7 @@ class LanguageMeta(type):
 
 @dataclass(frozen=True)
 class Language(metaclass=LanguageMeta):
-    """A human language.
-
-    A human language is composed of a language part following the ISO-639
-    standard and can be country-specific when a :class:`~babelfish.country.Country`
-    is specified.
-
-    The :class:`Language` is extensible with custom converters (see :ref:`custom_converters`)
-
-    :param string language: the language as a 3-letter ISO-639-3 code
-    :param country: the country (if any) as a 2-letter ISO-3166 code or :class:`~babelfish.country.Country` instance
-    :type country: string or :class:`~babelfish.country.Country` or None
-    :param script: the script (if any) as a 4-letter ISO-15924 code or :class:`~babelfish.script.Script` instance
-    :type script: string or :class:`~babelfish.script.Script` or None
-    :param unknown: the unknown language as a three-letters ISO-639-3 code to use as fallback
-    :type unknown: string or None
-    :param region: the region (if any) as a 3-digit UN M.49 code or :class:`~babelfish.region.Region` instance
-    :type region: string or :class:`~babelfish.region.Region` or None
-    :raise: ValueError if the language could not be recognized and `unknown` is ``None``,
-        or if both `country` and `region` are given
-
-    """
+    """A language, from its ISO 639-3 code."""
 
     language: str
     country: Country | None
@@ -152,43 +119,23 @@ class Language(metaclass=LanguageMeta):
 
     @classmethod
     def fromcode(cls, code: str, converter: str) -> Language:
-        """Create a :class:`Language` by its `code` using `converter` to
-        :meth:`~babelfish.converters.LanguageReverseConverter.reverse` it.
-
-        :param string code: the code to reverse
-        :param string converter: name of the :class:`~babelfish.converters.LanguageReverseConverter` to use
-        :return: the corresponding :class:`Language` instance
-        :rtype: :class:`Language`
-
-        """
         codes = language_converters[converter].reverse(code)
         return cls(*codes[:3], region=codes[3] if len(codes) > 3 else None)
 
     @classmethod
     def fromietf(cls, ietf: str) -> Language:
-        """Create a :class:`Language` by from an IETF language code.
-
-        :param string ietf: the ietf code
-        :return: the corresponding :class:`Language` instance
-        :rtype: :class:`Language`
-
-        """
         subtags = ietf.split('-')
-        # Parse language from the first subtags
         language_subtag = subtags.pop(0).lower()
         if len(language_subtag) == 2:
             simple_language = cls.fromalpha2(language_subtag)
             language_subtag = simple_language.alpha3
 
-        # Parse country, region and script from the rest of subtags
         country_subtag: Country | None = None
         script_subtag: Script | None = None
         region_subtag: Region | None = None
         while subtags:
             subtag = subtags.pop(0)
-            # BCP 47 orders subtags language-script-region (zh-Hans-CN),
-            # but the historical language-region-script order
-            # (fra-FR-Latn) is also accepted for backwards compatibility.
+            # BCP 47 puts the script first (zh-Hans-CN), but fra-FR-Latn stays valid for backwards compatibility
             if len(subtag) == 2 and country_subtag is None:
                 country_subtag = Country(subtag.upper())
             elif len(subtag) == 3 and subtag.isdigit() and region_subtag is None:
@@ -206,8 +153,7 @@ class Language(metaclass=LanguageMeta):
         return self.language
 
     def __getattr__(self, name: str) -> str:
-        # Handle private attributes by raising AttributeError
-        # so the class is pickable, see: https://stackoverflow.com/a/50888571
+        # Unpickling looks up __setstate__ before the fields exist, which would recurse forever
         if name.startswith('_'):
             raise AttributeError
 

@@ -13,7 +13,6 @@ def test_ne():
 
 
 def test_hash_eq_incorrect():
-    # Not true anymore
     assert hash(Country('US')) != hash('US')
 
 

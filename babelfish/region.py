@@ -9,13 +9,9 @@ from dataclasses import dataclass
 
 from .compat import resource_stream
 
-#: The namedtuple used in the :data:`REGION_MATRIX`
 IsoRegion = namedtuple('IsoRegion', ['code', 'name'])
 
-#: Region code to region name mapping
 REGIONS: dict[str, str] = {}
-
-#: List of UN M.49 regions as namedtuple of code and name
 REGION_MATRIX: list[IsoRegion] = []
 
 
@@ -29,17 +25,8 @@ with resource_stream('babelfish', 'data/un-m49.txt') as f:
 
 @dataclass(frozen=True)
 class Region:
-    """A macro-geographical region.
+    """A region larger than a country, from its UN M.49 code."""
 
-    A region is represented by a 3-digit UN M.49 code, as used for the numeric
-    region subtags of IETF/BCP 47 language tags (e.g. ``419`` for Latin America
-    and the Caribbean).
-
-    :param string region: 3-digit UN M.49 region code
-
-    """
-
-    #: UN M.49 3-digit region code
     region: str
 
     def __post_init__(self) -> None:
@@ -53,7 +40,6 @@ class Region:
 
     @property
     def name(self) -> str:
-        """English name of the region."""
         return REGIONS[self.code]
 
     def __repr__(self) -> str:

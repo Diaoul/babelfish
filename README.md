@@ -154,7 +154,7 @@ emoji = "mypackage.converters:EmojiConverter"
 
 ## 💡 Used by
 
-- [subliminal](https://github.com/Diaoul/subliminal) - Subtitles, faster than your thoughts
+- [subliminal](https://github.com/subliminal-org/subliminal) - Subtitles, faster than your thoughts
 - [GuessIt](https://github.com/guessit-io/guessit) - Extract information from video file names
 - [KnowIt](https://github.com/ratoaq2/knowit) - Extract metadata from media files
 

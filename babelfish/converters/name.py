@@ -20,20 +20,15 @@ class NameConverter(LanguageEquivalenceConverter):
         if iso_language.name:
             SYMBOLS[iso_language.alpha3] = iso_language.name
 
-    #: Common/colloquial names that no ISO 639-3 data source provides but that
-    #: users routinely expect to resolve. Keyed by alpha3 -> list of names.
+    # Names that users expect to resolve but that no ISO 639-3 source lists
     COMMON_NAMES: ClassVar[dict[str, list[str]]] = {
         'ell': ['Greek'],  # SIL only lists 'Modern Greek (1453-)'
     }
 
     def __init__(self) -> None:
-        # The base class builds the forward map (alpha3 -> ISO 639-3 reference
-        # name) and seeds the reverse map with those reference names.
         super().__init__()
 
-        # Register the additional ISO 639-3 print names as reverse-only aliases,
-        # so e.g. both 'Pashto' and 'Pushto' resolve to 'pus' while the forward
-        # name (Language('pus').name) stays the canonical reference name.
+        # Print names only work in reverse: 'Pashto' resolves to 'pus', whose name stays 'Pushto'
         with resource_stream('babelfish', 'data/iso-639-3_Name_Index.tab') as f:
             f.readline()
             for line in f:
@@ -45,9 +40,6 @@ class NameConverter(LanguageEquivalenceConverter):
                 self._add_name(alpha3, name)
 
     def _add_name(self, alpha3: str, name: str) -> None:
-        # Skip names whose language is not in the loaded matrix (e.g. codes the
-        # Name Index knows but the bundled iso-639-3.tab does not), and never
-        # let an alias override a reference name already claimed by a language.
         if name and alpha3 in self.to_symbol and name not in self.from_symbol:
             self.from_symbol[name] = (alpha3, None, None)
             self.codes.add(name)

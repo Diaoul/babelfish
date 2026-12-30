@@ -123,7 +123,7 @@ def test_converter_opensubtitles():
         Language('aaa').opensubtitles
 
     # test with all the LANGUAGES from the opensubtitles api
-    # downloaded from: http://www.opensubtitles.org/addons/export_languages.php
+    # downloaded from: https://www.opensubtitles.org/addons/export_languages.php
     with resource_stream('babelfish', 'data/opensubtitles_languages.txt') as f:
         f.readline()
         for raw_line in f:
