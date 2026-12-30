@@ -111,7 +111,8 @@ class Language(metaclass=LanguageMeta):
     :type unknown: string or None
     :param region: the region (if any) as a 3-digit UN M.49 code or :class:`~babelfish.region.Region` instance
     :type region: string or :class:`~babelfish.region.Region` or None
-    :raise: ValueError if the language could not be recognized and `unknown` is ``None``
+    :raise: ValueError if the language could not be recognized and `unknown` is ``None``,
+        or if both `country` and `region` are given
 
     """
 
@@ -138,6 +139,10 @@ class Language(metaclass=LanguageMeta):
         country = to_country(country)
         script = to_script(script)
         region = to_region(region)
+        # BCP 47 has a single region subtag, either a country or a UN M.49 code
+        if country is not None and region is not None:
+            msg = f'A language cannot have both a country and a region: {country!r}, {region!r}'
+            raise ValueError(msg)
 
         object.__setattr__(self, 'language', language)
         object.__setattr__(self, 'country', country)
@@ -179,17 +184,18 @@ class Language(metaclass=LanguageMeta):
         region_subtag: Region | None = None
         while subtags:
             subtag = subtags.pop(0)
-            if len(subtag) == 3 and subtag.isdigit():
-                region_subtag = Region(subtag)
-            elif len(subtag) == 2:
+            # BCP 47 orders subtags language-script-region (zh-Hans-CN),
+            # but the historical language-region-script order
+            # (fra-FR-Latn) is also accepted for backwards compatibility.
+            if len(subtag) == 2 and country_subtag is None:
                 country_subtag = Country(subtag.upper())
-            else:
+            elif len(subtag) == 3 and subtag.isdigit() and region_subtag is None:
+                region_subtag = Region(subtag)
+            elif len(subtag) == 4 and script_subtag is None:
                 script_subtag = Script(subtag.capitalize())
-            if script_subtag is not None:
-                if subtags:
-                    msg = f'Wrong IETF format. Unmatched subtags: {subtags!r}'
-                    raise ValueError(msg)
-                break
+            else:
+                msg = f'Wrong IETF format. Unmatched subtags: {[subtag, *subtags]!r}'
+                raise ValueError(msg)
 
         return cls(language_subtag, country_subtag, script_subtag, region=region_subtag)
 
@@ -214,8 +220,6 @@ class Language(metaclass=LanguageMeta):
     def __bool__(self) -> bool:
         return self.language != 'und'
 
-    __nonzero__ = __bool__
-
     def __repr__(self) -> str:
         return f'<Language [{self}]>'
 
@@ -224,10 +228,10 @@ class Language(metaclass=LanguageMeta):
             s = self.alpha2
         except LanguageConvertError:
             s = self.alpha3
+        if self.script is not None:
+            s += '-' + str(self.script)
         if self.country is not None:
             s += '-' + str(self.country)
         if self.region is not None:
             s += '-' + str(self.region)
-        if self.script is not None:
-            s += '-' + str(self.script)
         return s

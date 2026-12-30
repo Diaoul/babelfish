@@ -2,12 +2,19 @@ import pickle
 
 import pytest
 from babelfish.country import Country
-from babelfish.language import LANGUAGES, Language
+from babelfish.language import LANGUAGE_MATRIX, LANGUAGES, Language
 from babelfish.script import Script
 
 
 def test_languages():
-    assert len(LANGUAGES) == 7874
+    assert len(LANGUAGES) == len(LANGUAGE_MATRIX) > 7000
+
+
+def test_montenegrin_cnr():
+    # Regression for stale ISO 639-3 data (issue #52): 'cnr' (Montenegrin) was
+    # added to ISO 639-3 in 2017 and must resolve as a valid language.
+    assert 'cnr' in LANGUAGES
+    assert Language('cnr').name == 'Montenegrin'
 
 
 def test_eq():
@@ -88,7 +95,7 @@ def test_pickle(language):
 
 
 def test_str_ietf_format():
-    assert str(Language('eng', 'US', 'Latn')) == 'en-US-Latn'
+    assert str(Language('eng', 'US', 'Latn')) == 'en-Latn-US'
     assert str(Language('fra', 'FR')) == 'fr-FR'
     assert str(Language('srp', script='Cyrl')) == 'sr-Cyrl'
     assert str(Language('bel')) == 'be'
@@ -96,6 +103,13 @@ def test_str_ietf_format():
 
 def test_fromietf_with_country_and_script():
     assert Language.fromietf('fra-FR-Latn') == Language('fra', 'FR', 'Latn')
+
+
+def test_fromietf_with_script_before_country():
+    # Canonical BCP 47 order is language-script-region.
+    assert Language.fromietf('zh-Hans-CN') == Language('zho', 'CN', 'Hans')
+    assert Language.fromietf('sr-Cyrl-RS') == Language('srp', 'RS', 'Cyrl')
+    assert Language.fromietf('zh-Hant-TW') == Language('zho', 'TW', 'Hant')
 
 
 def test_fromietf_with_country_and_no_script():
@@ -128,7 +142,20 @@ def test_fromietf_with_region():
 
 
 def test_fromietf_with_region_and_script():
-    assert str(Language.fromietf('es-419-Latn')) == 'es-419-Latn'
+    assert str(Language.fromietf('es-Latn-419')) == 'es-Latn-419'
+    assert Language.fromietf('es-419-Latn') == Language.fromietf('es-Latn-419')
+
+
+def test_country_and_region_raises_valueerror():
+    with pytest.raises(ValueError, match='both a country and a region'):
+        Language('spa', 'MX', region='419')
+    with pytest.raises(ValueError, match='both a country and a region'):
+        Language.fromietf('es-MX-419')
+
+
+@pytest.mark.parametrize('tag', ['zh-Hans-CN', 'sr-Cyrl-RS', 'es-419', 'es-Latn-419', 'pt-BR', 'sr-Latn', 'yue-HK'])
+def test_ietf_round_trip(tag):
+    assert str(Language.fromietf(tag)) == tag
 
 
 def test_fromietf_wrong_region_raises_valueerror():
