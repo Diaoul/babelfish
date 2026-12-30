@@ -10,6 +10,10 @@ def test_languages():
     assert len(LANGUAGES) == len(LANGUAGE_MATRIX) > 7000
 
 
+def test_language_matrix_comment():
+    assert not any(row.comment.endswith('\n') for row in LANGUAGE_MATRIX)
+
+
 def test_montenegrin_cnr():
     # Regression for stale ISO 639-3 data (issue #52): 'cnr' (Montenegrin) was
     # added to ISO 639-3 in 2017 and must resolve as a valid language.

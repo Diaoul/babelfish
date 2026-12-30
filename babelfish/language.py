@@ -22,7 +22,7 @@ LANGUAGE_MATRIX = []
 with files('babelfish').joinpath('data/iso-639-3.tab').open('rb') as f:
     f.readline()
     for line in f:
-        iso_language = IsoLanguage(*line.decode('utf-8').split('\t'))
+        iso_language = IsoLanguage(*line.decode('utf-8').rstrip('\r\n').split('\t'))
         LANGUAGES.add(iso_language.alpha3)
         LANGUAGE_MATRIX.append(iso_language)
 
