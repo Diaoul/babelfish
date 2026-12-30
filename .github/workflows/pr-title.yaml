@@ -1,0 +1,22 @@
+name: Pull request title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      # The title becomes the commit message that release-please reads.
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          breaking='^(feat|fix)(\([^()]+\))?!?: [^ ]'
+          other='^(docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()]+\))?: [^ ]'
+          if ! [[ $TITLE =~ $breaking || $TITLE =~ $other ]]; then
+            echo "::error::The title must follow the contributing guidelines: https://github.com/subliminal-org/.github/blob/main/CONTRIBUTING.md#title"
+            exit 1
+          fi
