@@ -7,6 +7,7 @@ first: they set which models may write code and what a pull request must disclos
   before you finish. README examples are tests.
 - Data comes from published standards only (ISO, SIL, IANA). No demonyms or other hand-made
   lists: those belong in a separate package that registers a converter.
+  The only exception is `Greek` in `COMMON_NAMES`: don't remove it or add others.
 - Don't edit `babelfish/data/` by hand: `scripts/update_data.py` replaces every file there
   except `opensubtitles_languages.txt`.
 - Don't add a runtime dependency.
