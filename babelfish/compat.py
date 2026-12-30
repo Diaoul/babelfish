@@ -22,6 +22,3 @@ class EntryPoint(_EntryPoint):
     @staticmethod
     def parse(eps: str) -> EntryPoint:
         return EntryPoint(*map(str.strip, eps.split('=')), '')
-
-    def resolve(self) -> Any:
-        return self.load()

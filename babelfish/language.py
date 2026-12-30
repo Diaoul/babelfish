@@ -195,8 +195,6 @@ class Language(metaclass=LanguageMeta):
     def __bool__(self) -> bool:
         return self.language != 'und'
 
-    __nonzero__ = __bool__
-
     def __repr__(self) -> str:
         return f'<Language [{self}]>'
 
