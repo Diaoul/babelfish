@@ -21,7 +21,7 @@ True
 - 🗣️ **Languages** - ISO 639-3, with an optional country or region, and script
 - 🌍 **Countries and regions** - ISO 3166-1, and UN M.49 regions such as Latin America
 - ✍️ **Scripts** - ISO 15924
-- 🔄 **Converters** - Between ISO 639 codes, IETF tags, English names and OpenSubtitles codes
+- 🔄 **Converters** - Between ISO 639 codes, IETF tags and English names
 - 🧩 **Extensible** - Add your own codes with a few lines, or from another package
 - 🔒 **Immutable** - Languages compare by value and work as dictionary keys
 - 🪶 **Lightweight** - Fully typed, with no dependencies
@@ -59,8 +59,8 @@ Or from any other code, with `from` followed by the converter's name:
 <Language [pt-BR]>
 >>> Language.fromname('french')
 <Language [fr]>
->>> Language.fromopensubtitles('pob')
-<Language [pt-BR]>
+>>> Language.fromalpha3b('ger')
+<Language [de]>
 ```
 
 Then read it in any form:
@@ -71,8 +71,8 @@ Then read it in any form:
 'pt-BR'
 >>> language.alpha2
 'pt'
->>> language.opensubtitles
-'pob'
+>>> language.name
+'Portuguese'
 >>> language.country
 <Country [BR]>
 ```
@@ -122,7 +122,7 @@ No such language
 | `alpha3b` (ISO 639-2/B) | `fre` | ✅ |
 | `alpha3t` (ISO 639-2/T) | `fra` | ✅ |
 | `name` | `French` | ✅ |
-| `opensubtitles` | `fre` | ✅ |
+| `opensubtitles` (deprecated, removed in 0.8.0) | `fre` | ✅ |
 | `scope` | `individual` | ❌ |
 | `type` | `living` | ❌ |
 

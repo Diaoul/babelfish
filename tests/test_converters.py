@@ -94,6 +94,13 @@ def test_converter_type():
     assert Language('und').type == 'special'
 
 
+def test_converter_opensubtitles_deprecated():
+    language_converters.converters.pop('opensubtitles', None)
+    with pytest.warns(DeprecationWarning, match='opensubtitles converter is deprecated'):
+        assert Language('fra').opensubtitles == 'fre'
+
+
+@pytest.mark.filterwarnings('ignore:The opensubtitles converter:DeprecationWarning')
 def test_converter_opensubtitles():
     assert Language('fra').opensubtitles == Language('fra').alpha3b
     assert Language('por', 'BR').opensubtitles == 'pob'
@@ -108,7 +115,7 @@ def test_converter_opensubtitles():
     assert Language.fromopensubtitles('mne') == Language('srp', 'ME')
     assert Language('spa', region='419').opensubtitles == 'spl'
     assert Language('fra', region='419').opensubtitles == 'fre'
-    assert Language.fromopensubtitles('spl') == Language.fromopensubtitles('ea') == Language('spa', region='419')
+    assert Language.fromopensubtitles('spl') == Language('spa', region='419')
     assert Language.fromcode('pob', 'opensubtitles') == Language('por', 'BR')
     with pytest.raises(LanguageReverseError):
         Language.fromopensubtitles('zzz')
@@ -129,6 +136,7 @@ def test_converter_opensubtitles():
                 assert Language.fromopensubtitles(idlang) == Language.fromopensubtitles(alpha2)
 
 
+@pytest.mark.filterwarnings('ignore:The opensubtitles converter:DeprecationWarning')
 def test_converter_opensubtitles_codes():
     for code in language_converters['opensubtitles'].from_opensubtitles:
         assert code in language_converters['opensubtitles'].codes

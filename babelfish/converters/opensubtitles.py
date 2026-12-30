@@ -4,6 +4,8 @@
 #
 from __future__ import annotations
 
+import warnings
+
 from babelfish.exceptions import LanguageReverseError
 from babelfish.language import language_converters
 
@@ -16,6 +18,11 @@ class OpenSubtitlesConverter(LanguageReverseConverter):
     from_opensubtitles: CaseInsensitiveDict[LanguageCodes]
 
     def __init__(self) -> None:
+        warnings.warn(
+            'The opensubtitles converter is deprecated and will be removed in babelfish 0.8.0',
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self.alpha3b_converter = language_converters['alpha3b']
         self.alpha2_converter = language_converters['alpha2']
         self.to_opensubtitles = {
@@ -35,7 +42,6 @@ class OpenSubtitlesConverter(LanguageReverseConverter):
                 'mne': ('srp', 'ME', None),
                 'zht': ('zho', 'TW', None),
                 'spl': ('spa', None, None, '419'),
-                'ea': ('spa', None, None, '419'),
             },
         )
         self.codes = self.alpha2_converter.codes | self.alpha3b_converter.codes | set(self.from_opensubtitles.keys())
