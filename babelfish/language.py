@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from collections import namedtuple
 from dataclasses import InitVar, dataclass
 from functools import partial
 from importlib.resources import files
 from inspect import signature
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, ClassVar, NamedTuple
 
 from .converters import ConverterManager, LanguageReverseConverter
 from .country import Country
@@ -13,10 +12,23 @@ from .exceptions import LanguageConvertError
 from .region import Region
 from .script import Script
 
-IsoLanguage = namedtuple('IsoLanguage', ['alpha3', 'alpha3b', 'alpha3t', 'alpha2', 'scope', 'type', 'name', 'comment'])
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
-LANGUAGES = set()
-LANGUAGE_MATRIX = []
+
+class IsoLanguage(NamedTuple):
+    alpha3: str
+    alpha3b: str
+    alpha3t: str
+    alpha2: str
+    scope: str
+    type: str
+    name: str
+    comment: str
+
+
+LANGUAGES: set[str] = set()
+LANGUAGE_MATRIX: list[IsoLanguage] = []
 
 
 with files('babelfish').joinpath('data/iso-639-3.tab').open('rb') as f:
@@ -70,7 +82,9 @@ def to_region(region: str | Region | None) -> Region | None:
 class LanguageMeta(type):
     """Make `Language.fromname(code)` call `Language.fromcode(code, 'name')`, for any converter."""
 
-    def __getattr__(cls, name: str) -> Any:
+    fromcode: Callable[..., Language]
+
+    def __getattr__(cls, name: str) -> Callable[[str], Language]:
         if name.startswith('from') and language_converters.can_reverse(name[4:]):
             return partial(cls.fromcode, converter=name[4:])
         return type.__getattribute__(cls, name)

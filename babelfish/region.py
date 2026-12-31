@@ -1,10 +1,14 @@
 from __future__ import annotations
 
-from collections import namedtuple
 from dataclasses import dataclass
 from importlib.resources import files
+from typing import NamedTuple
 
-IsoRegion = namedtuple('IsoRegion', ['code', 'name'])
+
+class IsoRegion(NamedTuple):
+    code: str
+    name: str
+
 
 REGIONS: dict[str, str] = {}
 REGION_MATRIX: list[IsoRegion] = []

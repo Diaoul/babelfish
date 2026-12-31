@@ -1,14 +1,21 @@
 from __future__ import annotations
 
-from collections import namedtuple
 from dataclasses import dataclass
 from functools import partial
 from importlib.resources import files
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, ClassVar, NamedTuple
 
 from .converters import ConverterManager, CountryReverseConverter
 
-IsoCountry = namedtuple('IsoCountry', ['name', 'alpha2', 'other_names'])
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+
+class IsoCountry(NamedTuple):
+    name: str
+    alpha2: str
+    other_names: tuple[str, ...]
+
 
 COUNTRIES: dict[str, str] = {}
 COUNTRY_MATRIX: list[IsoCountry] = []
@@ -34,7 +41,9 @@ country_converters = CountryConverterManager()
 class CountryMeta(type):
     """Make `Country.fromname(code)` call `Country.fromcode(code, 'name')`, for any converter."""
 
-    def __getattr__(cls, name: str) -> Any:
+    fromcode: Callable[..., Country]
+
+    def __getattr__(cls, name: str) -> Callable[[str], Country]:
         if name.startswith('from') and country_converters.can_reverse(name[4:]):
             return partial(cls.fromcode, converter=name[4:])
         return type.__getattribute__(cls, name)
