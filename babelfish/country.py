@@ -35,7 +35,7 @@ class CountryMeta(type):
     """Make `Country.fromname(code)` call `Country.fromcode(code, 'name')`, for any converter."""
 
     def __getattr__(cls, name: str) -> Any:
-        if name.startswith('from'):
+        if name.startswith('from') and country_converters.can_reverse(name[4:]):
             return partial(cls.fromcode, converter=name[4:])
         return type.__getattribute__(cls, name)
 

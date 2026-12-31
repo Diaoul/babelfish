@@ -24,7 +24,7 @@ class LanguageConvertError(LanguageError):
         return s
 
 
-class LanguageReverseError(LanguageError):
+class LanguageReverseError(LanguageError, ValueError):
     def __init__(self, code: str) -> None:
         self.code = code
 
@@ -44,7 +44,7 @@ class CountryConvertError(CountryError):
         return self.alpha2
 
 
-class CountryReverseError(CountryError):
+class CountryReverseError(CountryError, ValueError):
     def __init__(self, code: str) -> None:
         self.code = code
 

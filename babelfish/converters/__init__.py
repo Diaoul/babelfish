@@ -156,6 +156,12 @@ class ConverterManager(Generic[C]):
                 return self.converters[ep.name]
         raise KeyError(name)
 
+    def can_reverse(self, name: str) -> bool:
+        try:
+            return hasattr(self[name], 'reverse')
+        except KeyError:
+            return False
+
     def __setitem__(self, name: str, converter: C) -> None:
         self.converters[name] = converter
 

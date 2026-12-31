@@ -71,7 +71,7 @@ class LanguageMeta(type):
     """Make `Language.fromname(code)` call `Language.fromcode(code, 'name')`, for any converter."""
 
     def __getattr__(cls, name: str) -> Any:
-        if name.startswith('from'):
+        if name.startswith('from') and language_converters.can_reverse(name[4:]):
             return partial(cls.fromcode, converter=name[4:])
         return type.__getattribute__(cls, name)
 

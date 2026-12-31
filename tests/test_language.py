@@ -123,9 +123,10 @@ def test_fromietf_with_script_and_no_country():
     assert Language.fromietf('eng-Latn') == Language('eng', script='Latn')
 
 
-def test_fromietf_wrong_language_raises_valueerror():
+@pytest.mark.parametrize('tag', ['xyz-FR', 'xx-FR', 'xx'])
+def test_fromietf_wrong_language_raises_valueerror(tag):
     with pytest.raises(ValueError):
-        Language.fromietf('xyz-FR')
+        Language.fromietf(tag)
 
 
 def test_fromietf_wrong_country_raises_valueerror():

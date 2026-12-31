@@ -2,6 +2,7 @@ import pickle
 
 import pytest
 from babelfish.country import COUNTRIES, COUNTRY_MATRIX, Country
+from babelfish.exceptions import CountryReverseError
 
 
 def test_eq():
@@ -43,6 +44,17 @@ def test_countries():
 @pytest.mark.parametrize('name', ['Türkiye', 'Turkey', 'TURKEY'])
 def test_fromname(name):
     assert Country.fromname(name) == Country('TR')
+
+
+def test_fromname_wrong():
+    with pytest.raises(CountryReverseError) as error:
+        Country.fromname('Atlantis')
+    assert isinstance(error.value, ValueError)
+
+
+def test_no_reverse_converter():
+    assert hasattr(Country, 'fromname')
+    assert not hasattr(Country, 'fromunknown')
 
 
 @pytest.mark.parametrize('code', ['EU', 'UN', 'AN'])
