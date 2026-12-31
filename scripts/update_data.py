@@ -97,7 +97,6 @@ def main() -> None:
     changed: dict[str, bytes] = {}
     codes: dict[str, set[str]] = {}
     body: list[str] = []
-    retired = False
     for filename, source in SOURCES.items():
         old, new = (DATA / filename).read_bytes(), download(source.url)
         if filename == REGIONS:
@@ -112,7 +111,6 @@ def main() -> None:
         if old == new:
             continue
         changed[filename] = new
-        retired = retired or bool(old_names.keys() - new_names.keys())
         body += ['', f'## {source.standard}', '', f'From {source.url}']
         if filename != LANGUAGE_NAMES:
             body += describe(old_names, new_names)
@@ -125,7 +123,7 @@ def main() -> None:
     for filename, content in changed.items():
         (DATA / filename).write_bytes(content)
     standards = ', '.join(SOURCES[filename].standard for filename in changed if filename != LANGUAGE_NAMES)
-    print(f'feat{"!" if retired else ""}: update the {standards or "ISO 639-3"} data', *body, sep='\n')
+    print(f'feat: update the {standards or "ISO 639-3"} data', *body, sep='\n')
 
 
 if __name__ == '__main__':
