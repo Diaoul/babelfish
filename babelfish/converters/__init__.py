@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, MutableMapping
 from importlib.metadata import EntryPoint, entry_points
-from typing import Any, ClassVar, Generic, TypeVar
+from typing import Any, ClassVar, Generic, TypeVar, cast
 
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
 
@@ -117,6 +117,8 @@ class CountryConverter:
 
 
 class CountryReverseConverter(CountryConverter):
+    codes: set[str]
+
     def reverse(self, code: str) -> str:
         """Raise `CountryReverseError` when there is no match."""
         raise NotImplementedError
@@ -162,8 +164,9 @@ class ConverterManager(Generic[C]):
         except KeyError:
             return False
 
-    def __setitem__(self, name: str, converter: C) -> None:
-        self.converters[name] = converter
+    def __setitem__(self, name: str, converter: C | LanguageConverter | CountryConverter) -> None:
+        # A converter may have no reverse, like scope
+        self.converters[name] = cast('C', converter)
 
     def __delitem__(self, name: str) -> None:
         del self.converters[name]

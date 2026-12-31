@@ -1,10 +1,19 @@
 from __future__ import annotations
 
-from collections import namedtuple
 from dataclasses import dataclass
 from importlib.resources import files
+from typing import NamedTuple
 
-IsoScript = namedtuple('IsoScript', ['code', 'number', 'name', 'french_name', 'pva', 'unicode_version', 'date'])
+
+class IsoScript(NamedTuple):
+    code: str
+    number: str
+    name: str
+    french_name: str
+    pva: str
+    unicode_version: str
+    date: str
+
 
 SCRIPTS: dict[str, str] = {}
 SCRIPT_MATRIX: list[IsoScript] = []

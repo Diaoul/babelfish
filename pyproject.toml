@@ -105,8 +105,3 @@ mark-parentheses = true
 [tool.ruff.format]
 docstring-code-format = true
 quote-style = "single"
-
-
-# https://docs.astral.sh/ty/
-[tool.ty.src]
-include = ["babelfish", "scripts"]

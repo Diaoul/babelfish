@@ -4,6 +4,7 @@ from importlib.resources import files
 import pytest
 from babelfish import language_converters
 from babelfish.converters import LanguageReverseConverter
+from babelfish.converters.opensubtitles import OpenSubtitlesConverter
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
 from babelfish.language import LANGUAGE_MATRIX, Language
 
@@ -147,8 +148,10 @@ def test_converter_opensubtitles():
 
 @pytest.mark.filterwarnings('ignore:The opensubtitles converter:DeprecationWarning')
 def test_converter_opensubtitles_codes():
-    for code in language_converters['opensubtitles'].from_opensubtitles:
-        assert code in language_converters['opensubtitles'].codes
+    converter = language_converters['opensubtitles']
+    assert isinstance(converter, OpenSubtitlesConverter)
+    for code in converter.from_opensubtitles:
+        assert code in converter.codes
 
 
 def test_register_converter():
@@ -162,10 +165,10 @@ def test_register_converter():
                 raise LanguageConvertError(alpha3, country, script)
             return self.to_test[alpha3]
 
-        def reverse(self, test):
-            if test not in self.from_test:
-                raise LanguageReverseError(test)
-            return (self.from_test[test], None)
+        def reverse(self, code):
+            if code not in self.from_test:
+                raise LanguageReverseError(code)
+            return (self.from_test[code], None)
 
     language = Language('fra')
     assert not hasattr(language, 'test')
