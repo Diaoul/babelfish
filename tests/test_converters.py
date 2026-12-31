@@ -166,10 +166,17 @@ def test_register_converter():
     assert Language.fromtest('test2').alpha3 == 'eng'
     del language_converters['test']
     assert 'test' not in language_converters
-    with pytest.raises(KeyError):
+    with pytest.raises(AttributeError, match="has no attribute 'fromtest'"):
         Language.fromtest('test1')
     with pytest.raises(AttributeError):
         Language('fra').test
+
+
+@pytest.mark.parametrize('name', ['fromunknown', 'fromscope', 'fromtype'])
+def test_no_reverse_converter(name):
+    assert not hasattr(Language, name)
+    with pytest.raises(AttributeError, match=f"has no attribute '{name}'"):
+        getattr(Language, name)
 
 
 def test_converter_without_region():

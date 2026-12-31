@@ -102,8 +102,8 @@ An invalid code raises a `ValueError`, unless you give a fallback. The undetermi
 False
 ```
 
-A converter that can't find a match raises a `LanguageReverseError` or a `LanguageConvertError`, both subclasses
-of `babelfish.Error`:
+A converter that can't find a match raises a `LanguageReverseError`, which is also a `ValueError`, or a
+`LanguageConvertError`. Both are subclasses of `babelfish.Error`:
 
 ```python
 >>> import babelfish
