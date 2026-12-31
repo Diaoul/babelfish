@@ -111,6 +111,13 @@ def test_converter_opensubtitles_deprecated(use):
 
 
 @pytest.mark.filterwarnings('ignore:The opensubtitles converter:DeprecationWarning')
+def test_converter_opensubtitles_from_code_without_name():
+    language_converters.converters.pop('opensubtitles', None)
+    namespace = {'__builtins__': {}, 'language': Language('fra')}
+    assert eval('language.opensubtitles', namespace) == 'fre'
+
+
+@pytest.mark.filterwarnings('ignore:The opensubtitles converter:DeprecationWarning')
 def test_converter_opensubtitles():
     assert Language('fra').opensubtitles == Language('fra').alpha3b
     assert Language('por', 'BR').opensubtitles == 'pob'
