@@ -13,7 +13,7 @@ def caller_stacklevel() -> int:
     # Python hides a DeprecationWarning unless it points to the code of the user's script
     frame = sys._getframe(1)
     level = 1
-    while frame.f_back is not None and frame.f_globals['__name__'].partition('.')[0] == 'babelfish':
+    while frame.f_back is not None and frame.f_globals.get('__name__', '').partition('.')[0] == 'babelfish':
         frame = frame.f_back
         level += 1
     return level
