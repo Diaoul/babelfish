@@ -58,6 +58,11 @@ def test_wrong_as_unknown():
     assert Language('zzzz', unknown='und') == Language('und')
 
 
+def test_region_and_unknown_are_keyword_only():
+    with pytest.raises(TypeError):
+        Language('spa', None, None, '419')
+
+
 def test_eq_with_country():
     assert Language('eng', 'US') == Language('eng', Country('US'))
 
