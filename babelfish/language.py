@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import InitVar, dataclass
+from dataclasses import dataclass
 from functools import partial
 from importlib.resources import files
 from inspect import signature
@@ -98,7 +98,6 @@ class Language(metaclass=LanguageMeta):
     country: Country | None
     script: Script | None
     region: Region | None
-    unknown: InitVar[str | None] = None
 
     def __init__(
         self,
