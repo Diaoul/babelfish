@@ -93,10 +93,20 @@ def test_converter_type():
     assert Language('und').type == 'special'
 
 
-def test_converter_opensubtitles_deprecated():
+@pytest.mark.parametrize(
+    'use',
+    [
+        lambda: Language('fra').opensubtitles,
+        lambda: Language.fromopensubtitles('fre'),
+        lambda: Language.fromcode('fre', 'opensubtitles'),
+        lambda: language_converters['opensubtitles'],
+    ],
+)
+def test_converter_opensubtitles_deprecated(use):
     language_converters.converters.pop('opensubtitles', None)
-    with pytest.warns(DeprecationWarning, match='opensubtitles converter is deprecated'):
-        assert Language('fra').opensubtitles == 'fre'
+    with pytest.warns(DeprecationWarning, match='opensubtitles converter is deprecated') as warnings:
+        use()
+    assert [warning.filename for warning in warnings] == [__file__]
 
 
 @pytest.mark.filterwarnings('ignore:The opensubtitles converter:DeprecationWarning')

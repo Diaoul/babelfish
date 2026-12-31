@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+import sys
 import warnings
 
 from babelfish.exceptions import LanguageReverseError
 from babelfish.language import language_converters
 
 from . import CaseInsensitiveDict, LanguageCodes, LanguageReverseConverter
+
+
+def caller_stacklevel() -> int:
+    # Python hides a DeprecationWarning unless it points to the code of the user's script
+    frame = sys._getframe(1)
+    level = 1
+    while frame.f_back is not None and frame.f_globals['__name__'].partition('.')[0] == 'babelfish':
+        frame = frame.f_back
+        level += 1
+    return level
 
 
 class OpenSubtitlesConverter(LanguageReverseConverter):
@@ -17,7 +28,7 @@ class OpenSubtitlesConverter(LanguageReverseConverter):
         warnings.warn(
             'The opensubtitles converter is deprecated and will be removed in babelfish 0.8.0',
             DeprecationWarning,
-            stacklevel=2,
+            stacklevel=caller_stacklevel(),
         )
         self.alpha3b_converter = language_converters['alpha3b']
         self.alpha2_converter = language_converters['alpha2']
