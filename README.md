@@ -77,6 +77,18 @@ Then read it in any form:
 <Country [BR]>
 ```
 
+Languages, countries, regions and scripts can't be modified, and are never equal to text. Compare two objects, or use
+`str()`:
+
+```python
+>>> Language('eng') == Language.fromalpha2('en')
+True
+>>> Language('eng') == 'en'
+False
+>>> str(Language('eng')) == 'en'
+True
+```
+
 ### 🌍 Countries, regions and scripts
 
 ```python
