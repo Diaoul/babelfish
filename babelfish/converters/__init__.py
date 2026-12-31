@@ -146,23 +146,25 @@ class ConverterManager(Generic[C]):
         self.converters = {}
 
     def __getitem__(self, name: str) -> C:
-        if name in self.converters:
-            return self.converters[name]
-        for ep in entry_points(group=self.entry_point):
-            if ep.name == name:
-                self.converters[ep.name] = ep.load()()
-                return self.converters[ep.name]
-        for ep in (parse_entry_point(c) for c in self.registered_converters + self.internal_converters):
-            if ep.name == name:
-                self.converters[ep.name] = ep.load()()
-                return self.converters[ep.name]
-        raise KeyError(name)
+        if name not in self.converters:
+            entry_point = self.find_entry_point(name)
+            if entry_point is None:
+                raise KeyError(name)
+            self.converters[name] = entry_point.load()()
+        return self.converters[name]
+
+    def find_entry_point(self, name: str) -> EntryPoint | None:
+        for entry_point in entry_points(group=self.entry_point):
+            if entry_point.name == name:
+                return entry_point
+        for entry_point in map(parse_entry_point, self.registered_converters + self.internal_converters):
+            if entry_point.name == name:
+                return entry_point
+        return None
 
     def can_reverse(self, name: str) -> bool:
-        try:
-            return hasattr(self[name], 'reverse')
-        except KeyError:
-            return False
+        exists = name in self.converters or self.find_entry_point(name) is not None
+        return exists and hasattr(self[name], 'reverse')
 
     def __setitem__(self, name: str, converter: C | LanguageConverter | CountryConverter) -> None:
         # A converter may have no reverse, like scope
