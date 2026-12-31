@@ -192,6 +192,21 @@ def test_no_reverse_converter(name):
         getattr(Language, name)
 
 
+class BrokenConverter(LanguageReverseConverter):
+    def __init__(self):
+        raise KeyError('setting')
+
+
+def test_converter_load_error():
+    entry_point = f'broken = {__name__}:BrokenConverter'
+    language_converters.register(entry_point)
+    try:
+        with pytest.raises(KeyError, match='setting'):
+            Language.frombroken('fr')
+    finally:
+        language_converters.unregister(entry_point)
+
+
 def test_converter_without_region():
     class OldConverter(LanguageReverseConverter):
         def convert(self, alpha3, country=None, script=None):
