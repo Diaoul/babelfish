@@ -139,7 +139,13 @@ No such language
 | `type` | `living` | ❌ |
 
 IETF tags ([BCP 47](https://www.rfc-editor.org/info/bcp47)) are built in rather than a converter: use
-`Language.fromietf()` to read one and `str()` to write one.
+`Language.fromietf()` to read one and `str()` to write one. It reads a language, a script, and a country or a region,
+such as `zh-Hant-TW` or `es-419`. Any other tag raises a `ValueError`:
+
+- extended languages, variants, extensions and private use, such as `zh-yue`, `de-1996` or `en-u-ca-gregory`
+- groups of languages and private-use languages, such as `ber` or `qaa`
+- deprecated codes, such as `iw` or `en-AN`
+- two-letter regions that are not an ISO 3166-1 country, such as `en-EU`
 
 ### 🧩 Write your own
 
