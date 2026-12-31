@@ -68,6 +68,12 @@ class Country(metaclass=CountryMeta):
         except KeyError as err:
             raise AttributeError(name) from err
 
+    # A dataclass would only be equal to an instance of its exact class, not of a subclass
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Country):
+            return NotImplemented
+        return self.country == other.country
+
     def __repr__(self) -> str:
         return f'<Country [{self}]>'
 

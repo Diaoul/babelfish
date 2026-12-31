@@ -13,6 +13,16 @@ def test_eq():
     assert Script('Latn') == Script('Latn')
 
 
+def test_eq_subclass():
+    class Custom(Script):
+        pass
+
+    assert Custom('Latn') == Script('Latn')
+    assert Script('Latn') == Custom('Latn')
+    assert Custom('Latn') != Script('Cyrl')
+    assert {Custom('Latn'), Script('Latn')} == {Script('Latn')}
+
+
 def test_ne():
     assert Script('Cyrl') != Script('Latn')
 
