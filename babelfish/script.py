@@ -40,6 +40,12 @@ class Script:
     def name(self) -> str:
         return SCRIPTS[self.code]
 
+    # A dataclass would only be equal to an instance of its exact class, not of a subclass
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Script):
+            return NotImplemented
+        return self.script == other.script
+
     def __repr__(self) -> str:
         return f'<Script [{self}]>'
 

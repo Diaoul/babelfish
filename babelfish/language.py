@@ -165,6 +165,17 @@ class Language(metaclass=LanguageMeta):
         except KeyError as err:
             raise AttributeError(name) from err
 
+    # A dataclass would only be equal to an instance of its exact class, not of a subclass
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Language):
+            return NotImplemented
+        return (self.language, self.country, self.script, self.region) == (
+            other.language,
+            other.country,
+            other.script,
+            other.region,
+        )
+
     def __bool__(self) -> bool:
         return self.language != 'und'
 

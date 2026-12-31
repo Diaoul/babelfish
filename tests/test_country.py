@@ -8,6 +8,16 @@ def test_eq():
     assert Country('US') == Country('US')
 
 
+def test_eq_subclass():
+    class Custom(Country):
+        pass
+
+    assert Custom('GB') == Country('GB')
+    assert Country('GB') == Custom('GB')
+    assert Custom('GB') != Country('US')
+    assert {Custom('GB'), Country('GB')} == {Country('GB')}
+
+
 def test_ne():
     assert Country('GB') != Country('US')
 

@@ -37,6 +37,12 @@ class Region:
     def name(self) -> str:
         return REGIONS[self.code]
 
+    # A dataclass would only be equal to an instance of its exact class, not of a subclass
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Region):
+            return NotImplemented
+        return self.region == other.region
+
     def __repr__(self) -> str:
         return f'<Region [{self}]>'
 

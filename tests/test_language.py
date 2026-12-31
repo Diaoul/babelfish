@@ -25,6 +25,16 @@ def test_eq():
     assert Language('eng') == Language('eng')
 
 
+def test_eq_subclass():
+    class Custom(Language):
+        pass
+
+    assert Custom('fra', 'FR') == Language('fra', 'FR')
+    assert Language('fra', 'FR') == Custom('fra', 'FR')
+    assert Custom('fra', 'FR') != Language('fra', 'CA')
+    assert {Custom('fra', 'FR'), Language('fra', 'FR')} == {Language('fra', 'FR')}
+
+
 def test_ne():
     assert Language('eng') != Language('fra')
 

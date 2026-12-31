@@ -14,6 +14,16 @@ def test_eq():
     assert Region('419') == Region('419')
 
 
+def test_eq_subclass():
+    class Custom(Region):
+        pass
+
+    assert Custom('419') == Region('419')
+    assert Region('419') == Custom('419')
+    assert Custom('419') != Region('150')
+    assert {Custom('419'), Region('419')} == {Region('419')}
+
+
 def test_ne():
     assert Region('419') != Region('150')
 
