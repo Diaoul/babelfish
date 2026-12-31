@@ -184,6 +184,15 @@ uv run ty check          # check types
 
 Changes in each version are in the [changelog](https://github.com/subliminal-org/babelfish/blob/main/CHANGELOG.md).
 
+## 📚 Data sources
+
+| Data | Source |
+| :--- | :----- |
+| Languages (ISO 639) | [iso639-3.sil.org](https://iso639-3.sil.org) |
+| Scripts (ISO 15924) | [unicode.org/iso15924](https://www.unicode.org/iso15924/) |
+| Countries (ISO 3166-1) and regions (UN M.49) | [IANA Language Subtag Registry](https://www.iana.org/assignments/language-subtag-registry) |
+
 ## 📄 License
 
-[BSD 3-Clause](https://github.com/subliminal-org/babelfish/blob/main/LICENSE) © the BabelFish authors and contributors
+[BSD 3-Clause](https://github.com/subliminal-org/babelfish/blob/main/LICENSE) © the BabelFish authors and contributors.
+The data has its own terms, see the [notice](https://github.com/subliminal-org/babelfish/blob/main/NOTICE).
