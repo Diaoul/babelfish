@@ -198,6 +198,8 @@ Changes in each version are in the [changelog](https://github.com/subliminal-org
 | Scripts (ISO 15924) | [unicode.org/iso15924](https://www.unicode.org/iso15924/) |
 | Countries (ISO 3166-1) and regions (UN M.49) | [IANA Language Subtag Registry](https://www.iana.org/assignments/language-subtag-registry) |
 
+Codes and names are kept up to date with these sources, so any release can add, rename or retire some.
+
 ## 📄 License
 
 [BSD 3-Clause](https://github.com/subliminal-org/babelfish/blob/main/LICENSE) © the BabelFish authors and contributors.

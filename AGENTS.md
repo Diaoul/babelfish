@@ -12,5 +12,5 @@ first: they set which models may write code and what a pull request must disclos
   except `opensubtitles_languages.txt`.
 - Don't add a runtime dependency.
 - Don't edit the version or `CHANGELOG.md`: release-please does.
-- A code, name or string form that changes or stops working is a breaking change: put `!` in
-  the pull request title.
+- A change to the API, or to how codes are read and written, that breaks existing code needs `!` in
+  the pull request title. A data update never does, even when it retires a code or changes a name.
