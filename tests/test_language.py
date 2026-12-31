@@ -92,6 +92,14 @@ def test_ne_with_script_and_none():
     assert Language('srp', script='Latn') != Language('srp')
 
 
+def test_ne_with_region():
+    assert Language('spa', region='419') != Language('spa', region='005')
+
+
+def test_ne_with_region_and_none():
+    assert Language('spa', region='419') != Language('spa')
+
+
 def test_hash_incorrect():
     assert hash(Language('fra')) != hash('fr')
     assert hash(Language('ace')) != hash('ace')

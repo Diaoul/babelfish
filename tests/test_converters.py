@@ -1,9 +1,10 @@
 # ruff: noqa: B018
 from importlib.resources import files
+from typing import ClassVar
 
 import pytest
 from babelfish import language_converters
-from babelfish.converters import LanguageReverseConverter
+from babelfish.converters import LanguageEquivalenceConverter, LanguageReverseConverter
 from babelfish.converters.opensubtitles import OpenSubtitlesConverter
 from babelfish.exceptions import LanguageConvertError, LanguageReverseError
 from babelfish.language import LANGUAGE_MATRIX, Language
@@ -212,6 +213,39 @@ def test_converter_load_error():
             Language.frombroken('fr')
     finally:
         language_converters.unregister(entry_point)
+
+
+class InstalledConverter(LanguageEquivalenceConverter):
+    SYMBOLS: ClassVar[dict[str, str]] = {'fra': 'baguette'}
+
+
+def test_installed_converter(tmp_path, monkeypatch):
+    dist_info = tmp_path / 'example-1.0.dist-info'
+    dist_info.mkdir()
+    dist_info.joinpath('entry_points.txt').write_text(
+        f'[babelfish.language_converters]\ninstalled = {__name__}:InstalledConverter\n'
+    )
+    monkeypatch.syspath_prepend(tmp_path)
+    monkeypatch.setattr(language_converters, 'converters', {})
+    assert Language('fra').installed == 'baguette'
+    assert Language.frominstalled('baguette') == Language('fra')
+
+
+def test_converter_with_region():
+    class RegionConverter(LanguageReverseConverter):
+        def convert(self, alpha3, country=None, script=None, region=None):
+            return f'{alpha3}/{region}'
+
+        def reverse(self, code):
+            alpha3, region = code.split('/')
+            return alpha3, None, None, region
+
+    language_converters['place'] = RegionConverter()
+    try:
+        assert Language('spa', region='419').place == 'spa/419'
+        assert Language.fromplace('spa/419') == Language('spa', region='419')
+    finally:
+        del language_converters['place']
 
 
 def test_converter_without_region():
