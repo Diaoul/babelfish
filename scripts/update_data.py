@@ -81,6 +81,9 @@ def parse(filename: str, content: bytes) -> list[list[str]]:
 
 def names(filename: str, rows: list[list[str]]) -> dict[str, str]:
     source = SOURCES[filename]
+    if filename == MACROLANGUAGES:
+        # The table keeps the retired rows, with another status
+        rows = [row for row in rows if row[2] == 'A']
     return {row[source.code_column]: row[source.name_column].strip() for row in rows}
 
 
