@@ -1,7 +1,7 @@
 BabelFish includes data from these sources, in babelfish/data:
 
-- iso-639-3.tab and iso-639-3_Name_Index.tab: ISO 639-3 language codes and names,
-  from https://iso639-3.sil.org
+- iso-639-3.tab, iso-639-3_Name_Index.tab and iso-639-3-macrolanguages.tab: ISO 639-3
+  language codes, names and macrolanguages, from https://iso639-3.sil.org
 - iso15924.txt: ISO 15924 script codes, from https://www.unicode.org/iso15924,
   under the license below
 - iso-3166-1.txt and un-m49.txt: country and region codes and names, from the IANA

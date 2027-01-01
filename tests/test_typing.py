@@ -21,6 +21,7 @@ def test_types() -> None:
     """`ty check` verifies the types, pytest only that the code runs."""
     assert_type(Language.fromalpha2('fr'), Language)
     assert_type(Language('fra').alpha2, str)
+    assert_type(Language('cmn').macrolanguage, Language | None)
     assert_type(Country.fromname('France'), Country)
     assert_type(LANGUAGES, set[str])
     assert_type(LANGUAGE_MATRIX[0].alpha3, str)
