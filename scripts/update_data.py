@@ -16,6 +16,7 @@ DATA = Path(__file__).parent.parent / 'babelfish' / 'data'
 SIL = 'https://iso639-3.sil.org/sites/iso639-3/files/downloads'
 LANGUAGES = 'iso-639-3.tab'
 LANGUAGE_NAMES = 'iso-639-3_Name_Index.tab'
+MACROLANGUAGES = 'iso-639-3-macrolanguages.tab'
 SCRIPTS = 'iso15924.txt'
 REGIONS = 'un-m49.txt'
 COUNTRIES = 'iso-3166-1.txt'
@@ -31,11 +32,13 @@ class Source(NamedTuple):
     columns: int
     code: str
     name_column: int
+    code_column: int = 0
 
 
 SOURCES = {
     LANGUAGES: Source('ISO 639-3', f'{SIL}/{LANGUAGES}', '\t', 8, r'[a-z]{3}', 6),
     LANGUAGE_NAMES: Source('ISO 639-3 names', f'{SIL}/{LANGUAGE_NAMES}', '\t', 3, r'[a-z]{3}', 1),
+    MACROLANGUAGES: Source('ISO 639-3 macrolanguages', f'{SIL}/{MACROLANGUAGES}', '\t', 3, r'[a-z]{3}', 0, 1),
     SCRIPTS: Source('ISO 15924', 'https://www.unicode.org/iso15924/iso15924.txt', ';', 7, r'[A-Z][a-z]{3}', 2),
     REGIONS: Source('UN M.49', REGISTRY, ';', 2, r'[0-9]{3}', 1),
     COUNTRIES: Source('ISO 3166-1', REGISTRY, ';', 3, r'[A-Z]{2}', 1),
@@ -71,13 +74,14 @@ def parse(filename: str, content: bytes) -> list[list[str]]:
     if filename != SCRIPTS:
         lines = lines[1:]
     rows = [line.split(source.separator) for line in lines]
-    if any(len(row) != source.columns or not re.fullmatch(source.code, row[0]) for row in rows):
+    if any(len(row) != source.columns or not re.fullmatch(source.code, row[source.code_column]) for row in rows):
         sys.exit(f'{filename}: malformed row')
     return rows
 
 
 def names(filename: str, rows: list[list[str]]) -> dict[str, str]:
-    return {row[0]: row[SOURCES[filename].name_column].strip() for row in rows}
+    source = SOURCES[filename]
+    return {row[source.code_column]: row[source.name_column].strip() for row in rows}
 
 
 def describe(old: dict[str, str], new: dict[str, str]) -> list[str]:

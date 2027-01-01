@@ -2,7 +2,7 @@ import pickle
 
 import pytest
 from babelfish.country import Country
-from babelfish.language import LANGUAGE_MATRIX, LANGUAGES, Language
+from babelfish.language import LANGUAGE_MATRIX, LANGUAGES, MACROLANGUAGES, Language
 from babelfish.script import Script
 
 
@@ -19,6 +19,28 @@ def test_montenegrin_cnr():
     # added to ISO 639-3 in 2017 and must resolve as a valid language.
     assert 'cnr' in LANGUAGES
     assert Language('cnr').name == 'Montenegrin'
+
+
+def test_macrolanguages():
+    assert MACROLANGUAGES.keys() <= LANGUAGES
+    assert set(MACROLANGUAGES.values()) == {row.alpha3 for row in LANGUAGE_MATRIX if row.scope == 'M'}
+
+
+@pytest.mark.parametrize(
+    ('tag', 'expected'),
+    [
+        ('cmn-Hans-CN', 'zh-Hans-CN'),
+        ('arz-015', 'ar-015'),
+        ('nb', 'no'),
+    ],
+)
+def test_macrolanguage(tag, expected):
+    assert Language.fromietf(tag).macrolanguage == Language.fromietf(expected)
+
+
+@pytest.mark.parametrize('language', ['fra', 'zho', 'und'])
+def test_no_macrolanguage(language):
+    assert Language(language).macrolanguage is None
 
 
 def test_eq():

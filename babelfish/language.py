@@ -39,6 +39,18 @@ with files('babelfish').joinpath('data/iso-639-3.tab').open('rb') as f:
         LANGUAGE_MATRIX.append(iso_language)
 
 
+MACROLANGUAGES: dict[str, str] = {}
+
+
+with files('babelfish').joinpath('data/iso-639-3-macrolanguages.tab').open('rb') as f:
+    f.readline()
+    for line in f:
+        macrolanguage, individual, status = line.decode('utf-8').rstrip('\r\n').split('\t')
+        # The table keeps the languages that ISO 639-3 retired
+        if status == 'A':
+            MACROLANGUAGES[individual] = macrolanguage
+
+
 class LanguageConverterManager(ConverterManager[LanguageReverseConverter]):
     entry_point: ClassVar[str] = 'babelfish.language_converters'
     internal_converters: ClassVar[list[str]] = [
@@ -161,6 +173,13 @@ class Language(metaclass=LanguageMeta):
     @property
     def alpha3(self) -> str:
         return self.language
+
+    @property
+    def macrolanguage(self) -> Language | None:
+        """The larger language this one is part of, with the same country, script and region."""
+        if self.language not in MACROLANGUAGES:
+            return None
+        return type(self)(MACROLANGUAGES[self.language], self.country, self.script, region=self.region)
 
     def __getattr__(self, name: str) -> str:
         # Unpickling looks up __setstate__ before the fields exist, which would recurse forever

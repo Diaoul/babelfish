@@ -77,6 +77,18 @@ Then read it in any form:
 <Country [BR]>
 ```
 
+Some languages are part of a larger one, its macrolanguage, which may have a code when the language itself has none:
+
+```python
+>>> mandarin = Language.fromietf('cmn-Hans')
+>>> mandarin.macrolanguage
+<Language [zh-Hans]>
+>>> mandarin.macrolanguage.alpha3b
+'chi'
+>>> Language('fra').macrolanguage is None
+True
+```
+
 Languages, countries, regions and scripts can't be modified, and are never equal to text. Compare two objects, or use
 `str()`:
 
