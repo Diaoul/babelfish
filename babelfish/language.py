@@ -51,6 +51,16 @@ with files('babelfish').joinpath('data/iso-639-3-macrolanguages.tab').open('rb')
             MACROLANGUAGES[individual] = macrolanguage
 
 
+DEPRECATED_CODES: dict[str, str] = {}
+
+
+with files('babelfish').joinpath('data/bcp47-deprecated.txt').open('rb') as f:
+    f.readline()
+    for line in f:
+        code, replacement = line.decode('utf-8').rstrip('\r\n').split(';')
+        DEPRECATED_CODES[code] = replacement
+
+
 class LanguageConverterManager(ConverterManager[LanguageReverseConverter]):
     entry_point: ClassVar[str] = 'babelfish.language_converters'
     internal_converters: ClassVar[list[str]] = [
@@ -148,6 +158,7 @@ class Language(metaclass=LanguageMeta):
     def fromietf(cls, ietf: str) -> Language:
         subtags = ietf.split('-')
         language_subtag = subtags.pop(0).lower()
+        language_subtag = DEPRECATED_CODES.get(language_subtag, language_subtag)
         if len(language_subtag) == 2:
             simple_language = cls.fromalpha2(language_subtag)
             language_subtag = simple_language.alpha3
@@ -159,7 +170,8 @@ class Language(metaclass=LanguageMeta):
             subtag = subtags.pop(0)
             # BCP 47 puts the script first (zh-Hans-CN), but fra-FR-Latn stays valid for backwards compatibility
             if len(subtag) == 2 and country_subtag is None:
-                country_subtag = Country(subtag.upper())
+                country_code = subtag.upper()
+                country_subtag = Country(DEPRECATED_CODES.get(country_code, country_code))
             elif len(subtag) == 3 and subtag.isdigit() and region_subtag is None:
                 region_subtag = Region(subtag)
             elif len(subtag) == 4 and script_subtag is None:

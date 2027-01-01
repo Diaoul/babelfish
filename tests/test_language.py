@@ -163,6 +163,31 @@ def test_fromietf_with_script_and_no_country():
     assert Language.fromietf('eng-Latn') == Language('eng', script='Latn')
 
 
+@pytest.mark.parametrize(
+    ('tag', 'expected'),
+    [
+        ('iw', 'he'),
+        ('IW-IL', 'he-IL'),
+        ('ajp', 'apc'),
+        ('my-BU', 'my-MM'),
+        ('in-Latn-tp', 'id-Latn-TL'),
+    ],
+)
+def test_fromietf_deprecated(tag, expected):
+    assert str(Language.fromietf(tag)) == expected
+
+
+@pytest.mark.parametrize('tag', ['en-AN', 'bbz'])
+def test_fromietf_deprecated_without_replacement_raises_valueerror(tag):
+    with pytest.raises(ValueError):
+        Language.fromietf(tag)
+
+
+def test_deprecated_code_raises_valueerror():
+    with pytest.raises(ValueError):
+        Language('ajp')
+
+
 @pytest.mark.parametrize('tag', ['xyz-FR', 'xx-FR', 'xx'])
 def test_fromietf_wrong_language_raises_valueerror(tag):
     with pytest.raises(ValueError):
