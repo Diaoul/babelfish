@@ -77,7 +77,7 @@ Then read it in any form:
 <Country [BR]>
 ```
 
-Some languages are part of a larger one, its macrolanguage, which may have a code when the language itself has none:
+Some languages are part of a larger one, their macrolanguage, which may have an ISO 639-2 code when they have none:
 
 ```python
 >>> mandarin = Language.fromietf('cmn-Hans')
