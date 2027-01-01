@@ -20,6 +20,7 @@ MACROLANGUAGES = 'iso-639-3-macrolanguages.tab'
 SCRIPTS = 'iso15924.txt'
 REGIONS = 'un-m49.txt'
 COUNTRIES = 'iso-3166-1.txt'
+DEPRECATED_CODES = 'bcp47-deprecated.txt'
 REGISTRY = 'https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry'
 # The registry does not tell these codes, reserved or for private use, from the assigned ones
 NOT_COUNTRIES = {'AA', 'AC', 'CP', 'CQ', 'DG', 'EA', 'EU', 'EZ', 'IC', 'TA', 'UN', 'ZZ'}
@@ -42,6 +43,7 @@ SOURCES = {
     SCRIPTS: Source('ISO 15924', 'https://www.unicode.org/iso15924/iso15924.txt', ';', 7, r'[A-Z][a-z]{3}', 2),
     REGIONS: Source('UN M.49', REGISTRY, ';', 2, r'[0-9]{3}', 1),
     COUNTRIES: Source('ISO 3166-1', REGISTRY, ';', 3, r'[A-Z]{2}', 1),
+    DEPRECATED_CODES: Source('BCP 47 deprecated codes', REGISTRY, ';', 2, r'[a-z]{2,3}|[A-Z]{2}', 1),
 }
 
 
@@ -65,6 +67,16 @@ def extract_countries(registry: bytes) -> bytes:
         if code and code[1] not in NOT_COUNTRIES and '\nDeprecated: ' not in record:
             name, *others = re.findall(r'^Description: (.+)$', record, re.MULTILINE)
             lines.append(f'{code[1]};{name};{"|".join(others)}')
+    return '\n'.join([*lines, '']).encode()
+
+
+def extract_deprecated_codes(registry: bytes) -> bytes:
+    lines = ['Deprecated code;Preferred code']
+    for record in registry.decode().split('%%\n'):
+        code = re.search(r'^Type: (?:language|region)\nSubtag: (.+)$', record, re.MULTILINE)
+        preferred = re.search(r'^Preferred-Value: (.+)$', record, re.MULTILINE)
+        if code and preferred:
+            lines.append(f'{code[1]};{preferred[1]}')
     return '\n'.join([*lines, '']).encode()
 
 
@@ -110,6 +122,8 @@ def main() -> None:
             new = extract_regions(new)
         elif filename == COUNTRIES:
             new = extract_countries(new)
+        elif filename == DEPRECATED_CODES:
+            new = extract_deprecated_codes(new)
         old_rows, new_rows = parse(filename, old), parse(filename, new)
         if len(new_rows) < 0.95 * len(old_rows):
             sys.exit(f'{filename}: only {len(new_rows)} rows, down from {len(old_rows)}')

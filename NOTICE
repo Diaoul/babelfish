@@ -4,8 +4,9 @@ BabelFish includes data from these sources, in babelfish/data:
   language codes, names and macrolanguages, from https://iso639-3.sil.org
 - iso15924.txt: ISO 15924 script codes, from https://www.unicode.org/iso15924,
   under the license below
-- iso-3166-1.txt and un-m49.txt: country and region codes and names, from the IANA
-  Language Subtag Registry, https://www.iana.org/assignments/language-subtag-registry
+- iso-3166-1.txt, un-m49.txt and bcp47-deprecated.txt: country and region codes and
+  names, and replacements of deprecated codes, from the IANA Language Subtag Registry,
+  https://www.iana.org/assignments/language-subtag-registry
 
 -------------------------------------------------------------------------------
 
